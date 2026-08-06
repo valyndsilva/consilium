@@ -8,9 +8,8 @@ Create Date: 2026-08-06 14:00:52.719238
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from pgvector.sqlalchemy import Vector
-
 from alembic import op
+from pgvector.sqlalchemy import Vector
 
 # revision identifiers, used by Alembic.
 revision: str = '7abcf49a4858'

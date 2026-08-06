@@ -13,13 +13,14 @@ from api.graph.state import ConsultState, TimingEntry
 async def review(state: ConsultState) -> dict:
     started_at = datetime.now(UTC)
     await asyncio.sleep(8)
+    ended_at = datetime.now(UTC)
     return {
         "timing": [
             TimingEntry(
                 node="review",
                 started_at=started_at,
-                ended_at=datetime.now(UTC),
-                duration_ms=0.0,
+                ended_at=ended_at,
+                duration_ms=(ended_at - started_at).total_seconds() * 1000,
             )
         ],
     }

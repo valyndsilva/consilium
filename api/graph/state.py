@@ -115,6 +115,15 @@ class CheckRun(BaseModel):
     duration_ms: float
 
 
+class IndicationMapping(BaseModel):
+    """The indication mapper's output. Never a Finding: no LLM produces a
+    verdict, this is context handed to advocates, not an audited flag."""
+
+    drug_ref: DrugRef
+    condition_ref: ConditionRef | None
+    rationale: str
+
+
 class RegimenChange(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -171,6 +180,9 @@ class ConsultState(BaseModel):
         default_factory=dict
     )
 
+    indication_mappings: Annotated[list[IndicationMapping], operator.add] = Field(
+        default_factory=list
+    )
     findings: Annotated[list[Finding], operator.add] = Field(default_factory=list)
     audit_log: Annotated[list[CheckRun], operator.add] = Field(default_factory=list)
     proposals: Annotated[list[Proposal], operator.add] = Field(default_factory=list)
@@ -203,6 +215,11 @@ class ConsultState(BaseModel):
         for drug in self.regimen:
             if drug.indication_ref is not None:
                 check(drug.indication_ref, condition_ids, "indication_ref")
+
+        for mapping in self.indication_mappings:
+            check(mapping.drug_ref, drug_ids, "indication_mapping drug_ref")
+            if mapping.condition_ref is not None:
+                check(mapping.condition_ref, condition_ids, "indication_mapping condition_ref")
 
         for specialty, position in self.positions.items():
             check(specialty, specialty_ids, "position specialty")

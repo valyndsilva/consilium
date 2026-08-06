@@ -1,0 +1,86 @@
+"""Real node: one specialty advocate per specialty present in the regimen,
+fanned out concurrently. A per-agent timeout and a partial-failure path mean
+one advocate failing degrades the run rather than failing it outright.
+
+Concurrent versus sequential timing: each advocate's own duration is
+recorded individually (the sequential-equivalent sum), alongside the actual
+wall-clock time of the gather call (the concurrent time). Both live in
+state.timing; see docs/decisions/ for the measured comparison.
+"""
+
+import asyncio
+import logging
+import os
+from datetime import UTC, datetime
+
+from api.agents.specialty_advocate import specialty_advocate
+from api.graph.state import AdvocatePosition, ConsultState, SpecialtyId, TimingEntry
+
+logger = logging.getLogger(__name__)
+
+ADVOCATE_TIMEOUT_SECONDS = 20.0
+
+
+async def _run_one(
+    specialty: str,
+    state: ConsultState,
+    groq_key: str,
+    voyage_key: str,
+    db_url: str,
+) -> tuple[str, AdvocatePosition | None, TimingEntry]:
+    started_at = datetime.now(UTC)
+    position: AdvocatePosition | None = None
+    try:
+        position = await asyncio.wait_for(
+            specialty_advocate(
+                SpecialtyId(specialty), state.patient, state.regimen,
+                state.indication_mappings, groq_key, voyage_key, db_url,
+            ),
+            timeout=ADVOCATE_TIMEOUT_SECONDS,
+        )
+    except Exception:
+        logger.exception("advocate for %s failed, run continues degraded", specialty)
+        position = None
+    ended_at = datetime.now(UTC)
+    timing = TimingEntry(
+        node=f"advocate:{specialty}", started_at=started_at, ended_at=ended_at,
+        duration_ms=(ended_at - started_at).total_seconds() * 1000,
+    )
+    return specialty, position, timing
+
+
+async def advocates(state: ConsultState) -> dict:
+    specialties = sorted({d.prescriber_specialty for d in state.regimen})
+    groq_key = os.environ["GROQ_API_KEY"]
+    voyage_key = os.environ["VOYAGE_AI_API_KEY"]
+    db_url = os.environ["DATABASE_URL_DIRECT"]
+
+    fanout_started = datetime.now(UTC)
+    results = await asyncio.gather(
+        *[_run_one(sp, state, groq_key, voyage_key, db_url) for sp in specialties]
+    )
+    fanout_ended = datetime.now(UTC)
+
+    positions: dict[SpecialtyId, AdvocatePosition] = {}
+    timings: list[TimingEntry] = []
+    for specialty, position, timing in results:
+        timings.append(timing)
+        if position is not None:
+            positions[SpecialtyId(specialty)] = position
+
+    concurrent_ms = (fanout_ended - fanout_started).total_seconds() * 1000
+    sequential_ms = sum(t.duration_ms for t in timings if t.duration_ms is not None)
+    timings.append(TimingEntry(
+        node="advocates_fanout_concurrent", started_at=fanout_started,
+        ended_at=fanout_ended, duration_ms=concurrent_ms,
+    ))
+    timings.append(TimingEntry(
+        node="advocates_fanout_sequential_equivalent", started_at=fanout_started,
+        ended_at=fanout_ended, duration_ms=sequential_ms,
+    ))
+
+    return {
+        "specialties": [SpecialtyId(s) for s in specialties],
+        "positions": positions,
+        "timing": timings,
+    }

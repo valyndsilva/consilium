@@ -1,5 +1,7 @@
 import os
+from collections.abc import MutableMapping
 from logging.config import fileConfig
+from typing import Literal
 
 from alembic import context
 from dotenv import load_dotenv
@@ -20,7 +22,7 @@ database_url = os.environ["DATABASE_URL_DIRECT"].replace(
 )
 config.set_main_option("sqlalchemy.url", database_url)
 
-from api.db.models import Base  # noqa: E402
+from api.db.models import Base
 
 target_metadata = Base.metadata
 
@@ -32,7 +34,16 @@ _CHECKPOINTER_TABLES = {
 }
 
 
-def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
+def include_name(
+    name: str | None,
+    type_: Literal[
+        "schema", "table", "column", "index",
+        "unique_constraint", "foreign_key_constraint", "check_constraint",
+    ],
+    parent_names: MutableMapping[
+        Literal["schema_name", "table_name", "schema_qualified_table_name"], str | None
+    ],
+) -> bool:
     if type_ == "table":
         return name not in _CHECKPOINTER_TABLES
     return True
