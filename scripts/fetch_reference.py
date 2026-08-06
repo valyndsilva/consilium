@@ -26,8 +26,12 @@ OPENFDA_NAME_OVERRIDES = {
     "levodopa-carbidopa": "CARBIDOPA AND LEVODOPA",
 }
 
+type JsonValue = dict[str, JsonValue] | list[JsonValue] | str | int | float | bool | None
 
-def fetch_openfda_label(client: httpx.Client, generic_name: str) -> dict | None:
+
+def fetch_openfda_label(
+    client: httpx.Client, generic_name: str
+) -> dict[str, JsonValue] | None:
     response = client.get(
         OPENFDA_LABEL_URL,
         params={"search": f'openfda.generic_name:"{generic_name}"', "limit": 1},
@@ -39,7 +43,7 @@ def fetch_openfda_label(client: httpx.Client, generic_name: str) -> dict | None:
     return response.json()
 
 
-def fetch_rxclass(client: httpx.Client, drug_name: str) -> dict | None:
+def fetch_rxclass(client: httpx.Client, drug_name: str) -> dict[str, JsonValue] | None:
     response = client.get(RXCLASS_URL, params={"drugName": drug_name})
     if response.status_code == 404:
         logger.warning("no RxClass entry found for %s", drug_name)
