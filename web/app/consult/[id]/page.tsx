@@ -62,8 +62,17 @@ export default function ConsultPage() {
 
   if (!state) {
     return (
-      <div className="flex min-h-full items-center justify-center text-sm text-neutral-500 dark:text-neutral-400">
-        loading consult…
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-50 font-sans dark:bg-neutral-950">
+        <p className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
+          consilium
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutral-900 [animation-delay:-0.3s] dark:bg-neutral-100" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutral-900 [animation-delay:-0.15s] dark:bg-neutral-100" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neutral-900 dark:bg-neutral-100" />
+        </div>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">gathering the specialists</p>
+        <p className="font-mono text-xs text-neutral-400 dark:text-neutral-600">{params.id}</p>
       </div>
     );
   }

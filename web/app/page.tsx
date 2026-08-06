@@ -244,10 +244,6 @@ export default function Home() {
           </p>
           {error && <p className="text-xs text-red-700 dark:text-red-400">{error}</p>}
         </div>
-
-        <footer className="border-t border-neutral-200 pt-4 text-xs text-neutral-400 dark:border-neutral-800 dark:text-neutral-600">
-          synthetic patients only, no real patient data.
-        </footer>
       </div>
     </div>
   );
