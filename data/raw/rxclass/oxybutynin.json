@@ -1,0 +1,932 @@
+{
+  "rxclassDrugInfoList": {
+    "rxclassDrugInfo": [
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "26244009",
+          "className": "Muscarinic receptor antagonist-containing product",
+          "classType": "DISPOS",
+          "classUrl": "http://snomed.info/id/26244009"
+        },
+        "rela": "isa_disposition",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "768626007",
+          "className": "Carboxylic acid and/or carboxylic acid derivative-containing product",
+          "classType": "STRUCT",
+          "classUrl": "http://snomed.info/id/768626007"
+        },
+        "rela": "isa_structure",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D001750",
+          "className": "Urinary Bladder, Neurogenic",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D003093",
+          "className": "Colitis, Ulcerative",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D007415",
+          "className": "Intestinal Obstruction",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008333",
+          "className": "Mandelic Acids",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008532",
+          "className": "Megacolon, Toxic",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D009157",
+          "className": "Myasthenia Gravis",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D014517",
+          "className": "Ureteral Obstruction",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D014549",
+          "className": "Urinary Incontinence",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D015812",
+          "className": "Glaucoma, Angle-Closure",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D016055",
+          "className": "Urinary Retention",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D018589",
+          "className": "Gastroparesis",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D053159",
+          "className": "Dysuria",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATC"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000125",
+          "className": "Cholinergic Muscarinic Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000125",
+          "className": "Cholinergic Muscarinic Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000125",
+          "className": "Cholinergic Muscarinic Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008680",
+          "className": "Decreased Large Intestinal Muscle Tone",
+          "classType": "PE"
+        },
+        "rela": "ci_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008898",
+          "className": "Decreased Small Intestinal Muscle Tone",
+          "classType": "PE"
+        },
+        "rela": "ci_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008899",
+          "className": "Decreased Smooth Muscle Acetylcholine Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175700",
+          "className": "Cholinergic Muscarinic Antagonist",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "32675",
+          "name": "oxybutynin",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175700",
+          "className": "Cholinergic Muscarinic Antagonist",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "403799",
+          "name": "84 HR oxybutynin 0.162 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "403799",
+          "name": "84 HR oxybutynin 0.162 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "404448",
+          "name": "84 HR oxybutynin 0.162 MG/HR Transdermal System [Oxytrol]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "404448",
+          "name": "84 HR oxybutynin 0.162 MG/HR Transdermal System [Oxytrol]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D001750",
+          "className": "Urinary Bladder, Neurogenic",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D003093",
+          "className": "Colitis, Ulcerative",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D005901",
+          "className": "Glaucoma",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D007415",
+          "className": "Intestinal Obstruction",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008333",
+          "className": "Mandelic Acids",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008532",
+          "className": "Megacolon, Toxic",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D009157",
+          "className": "Myasthenia Gravis",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D014517",
+          "className": "Ureteral Obstruction",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D014549",
+          "className": "Urinary Incontinence",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D015812",
+          "className": "Glaucoma, Angle-Closure",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D016055",
+          "className": "Urinary Retention",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D018589",
+          "className": "Gastroparesis",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D053159",
+          "className": "Dysuria",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000125",
+          "className": "Cholinergic Muscarinic Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008680",
+          "className": "Decreased Large Intestinal Muscle Tone",
+          "classType": "PE"
+        },
+        "rela": "ci_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008898",
+          "className": "Decreased Small Intestinal Muscle Tone",
+          "classType": "PE"
+        },
+        "rela": "ci_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "54251",
+          "name": "oxybutynin chloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008899",
+          "className": "Decreased Smooth Muscle Acetylcholine Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863599",
+          "name": "oxybutynin chloride 1 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863599",
+          "name": "oxybutynin chloride 1 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863619",
+          "name": "24 HR oxybutynin chloride 10 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863619",
+          "name": "24 HR oxybutynin chloride 10 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863628",
+          "name": "24 HR oxybutynin chloride 15 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863628",
+          "name": "24 HR oxybutynin chloride 15 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863636",
+          "name": "24 HR oxybutynin chloride 5 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863636",
+          "name": "24 HR oxybutynin chloride 5 MG Extended Release Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863638",
+          "name": "24 HR oxybutynin chloride 5 MG Extended Release Oral Tablet [Ditropan]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863638",
+          "name": "24 HR oxybutynin chloride 5 MG Extended Release Oral Tablet [Ditropan]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863654",
+          "name": "oxybutynin chloride 0.5 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863654",
+          "name": "oxybutynin chloride 0.5 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863664",
+          "name": "oxybutynin chloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863664",
+          "name": "oxybutynin chloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863758",
+          "name": "oxybutynin chloride 2.5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863758",
+          "name": "oxybutynin chloride 2.5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863799",
+          "name": "oxybutynin chloride 3 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "863799",
+          "name": "oxybutynin chloride 3 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "GU201",
+          "className": "ANTISPASMODICS,URINARY",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "864818",
+          "name": "oxybutynin chloride 0.1 MG/MG Topical Gel",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "864820",
+          "name": "oxybutynin chloride 0.1 MG/MG Topical Gel [Gelnique]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "G04BD",
+          "className": "Drugs for urinary frequency and incontinence",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      }
+    ]
+  }
+}

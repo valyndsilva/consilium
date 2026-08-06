@@ -1,0 +1,948 @@
+{
+  "rxclassDrugInfoList": {
+    "rxclassDrugInfo": [
+      {
+        "minConcept": {
+          "rxcui": "1100184",
+          "name": "donepezil hydrochloride 23 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1100184",
+          "name": "donepezil hydrochloride 23 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1100187",
+          "name": "donepezil hydrochloride 23 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1100187",
+          "name": "donepezil hydrochloride 23 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "108649005",
+          "className": "Piperidine derivative-containing product",
+          "classType": "STRUCT",
+          "classUrl": "http://snomed.info/id/108649005"
+        },
+        "rela": "isa_structure",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "323363000",
+          "className": "Centrally acting acetylcholinesterase inhibitor-containing product",
+          "classType": "DISPOS",
+          "classUrl": "http://snomed.info/id/323363000"
+        },
+        "rela": "isa_disposition",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "764143004",
+          "className": "Sigma-1 receptor agonist-containing product",
+          "classType": "DISPOS",
+          "classUrl": "http://snomed.info/id/764143004"
+        },
+        "rela": "isa_disposition",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "768623004",
+          "className": "Ketone-containing product",
+          "classType": "STRUCT",
+          "classUrl": "http://snomed.info/id/768623004"
+        },
+        "rela": "isa_structure",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000077265",
+          "className": "Donepezil",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000544",
+          "className": "Alzheimer Disease",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D010880",
+          "className": "Piperidines",
+          "classType": "CHEM"
+        },
+        "rela": "ci_chemclass",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000177",
+          "className": "Cholinesterase Inhibitors",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000177",
+          "className": "Cholinesterase Inhibitors",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000177",
+          "className": "Cholinesterase Inhibitors",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000009178",
+          "className": "Increased Central Nervous System Acetylcholine Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175723",
+          "className": "Cholinesterase Inhibitor",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175723",
+          "className": "Cholinesterase Inhibitor",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "135447",
+          "name": "donepezil",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATC"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1430990",
+          "name": "donepezil / memantine",
+          "tty": "MIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATC"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599803",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599803",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599805",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599805",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602588",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602588",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602594",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602594",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805420",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805420",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805422",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805422",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805425",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805425",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805427",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805427",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858970",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858970",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858971",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]) } Pack [Namzaric Titration Pack]",
+          "tty": "BPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000077265",
+          "className": "Donepezil",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000544",
+          "className": "Alzheimer Disease",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D006967",
+          "className": "Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D010880",
+          "className": "Piperidines",
+          "classType": "CHEM"
+        },
+        "rela": "ci_chemclass",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000000177",
+          "className": "Cholinesterase Inhibitors",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236559",
+          "name": "donepezil hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000009178",
+          "className": "Increased Central Nervous System Acetylcholine Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597446",
+          "name": "168 HR donepezil 0.208 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597446",
+          "name": "168 HR donepezil 0.208 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597453",
+          "name": "168 HR donepezil 0.208 MG/HR Transdermal System [Adlarity]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597453",
+          "name": "168 HR donepezil 0.208 MG/HR Transdermal System [Adlarity]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597456",
+          "name": "168 HR donepezil 0.417 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597456",
+          "name": "168 HR donepezil 0.417 MG/HR Transdermal System",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597459",
+          "name": "168 HR donepezil 0.417 MG/HR Transdermal System [Adlarity]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "2597459",
+          "name": "168 HR donepezil 0.417 MG/HR Transdermal System [Adlarity]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997216",
+          "name": "donepezil hydrochloride 1 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997220",
+          "name": "donepezil hydrochloride 10 MG Disintegrating Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997220",
+          "name": "donepezil hydrochloride 10 MG Disintegrating Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997223",
+          "name": "donepezil hydrochloride 10 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997223",
+          "name": "donepezil hydrochloride 10 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997224",
+          "name": "donepezil hydrochloride 10 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997224",
+          "name": "donepezil hydrochloride 10 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997226",
+          "name": "donepezil hydrochloride 5 MG Disintegrating Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997226",
+          "name": "donepezil hydrochloride 5 MG Disintegrating Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997229",
+          "name": "donepezil hydrochloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997229",
+          "name": "donepezil hydrochloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997230",
+          "name": "donepezil hydrochloride 5 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "997230",
+          "name": "donepezil hydrochloride 5 MG Oral Tablet [Aricept]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      }
+    ]
+  }
+}

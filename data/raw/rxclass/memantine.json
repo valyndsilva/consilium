@@ -1,0 +1,973 @@
+{
+  "rxclassDrugInfoList": {
+    "rxclassDrugInfo": [
+      {
+        "minConcept": {
+          "rxcui": "1430990",
+          "name": "donepezil / memantine",
+          "tty": "MIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATC"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599803",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599803",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599805",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1599805",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602588",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602588",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602594",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1602594",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805420",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805420",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805422",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805422",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805425",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805425",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805427",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1805427",
+          "name": "24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858970",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858970",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "1858971",
+          "name": "{7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 14 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 21 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 28 MG Extended Release Oral Capsule [Namzaric]) / 7 (24 HR donepezil hydrochloride 10 MG / memantine hydrochloride 7 MG Extended Release Oral Capsule [Namzaric]) } Pack [Namzaric Titration Pack]",
+          "tty": "BPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DA",
+          "className": "Anticholinesterases",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236685",
+          "name": "memantine hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000544",
+          "className": "Alzheimer Disease",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236685",
+          "name": "memantine hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236685",
+          "name": "memantine hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008559",
+          "className": "Memantine",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236685",
+          "name": "memantine hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008494",
+          "className": "Decreased Central Nervous System Glutamate Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "236685",
+          "name": "memantine hydrochloride",
+          "tty": "PIN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000020015",
+          "className": "NMDA Receptor Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "406456001",
+          "className": "NMDA receptor antagonist-containing product",
+          "classType": "DISPOS",
+          "classUrl": "http://snomed.info/id/406456001"
+        },
+        "rela": "isa_disposition",
+        "relaSource": "SNOMEDCT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D000544",
+          "className": "Alzheimer Disease",
+          "classType": "DISEASE"
+        },
+        "rela": "may_treat",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D004342",
+          "className": "Drug Hypersensitivity",
+          "classType": "DISEASE"
+        },
+        "rela": "ci_with",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "D008559",
+          "className": "Memantine",
+          "classType": "CHEM"
+        },
+        "rela": "has_ingredient",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000008494",
+          "className": "Decreased Central Nervous System Glutamate Activity",
+          "classType": "PE"
+        },
+        "rela": "has_pe",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000020015",
+          "className": "NMDA Receptor Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "MEDRT"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000020015",
+          "className": "NMDA Receptor Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000020015",
+          "className": "NMDA Receptor Antagonists",
+          "classType": "MOA"
+        },
+        "rela": "has_moa",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175745",
+          "className": "N-methyl-D-aspartate Receptor Antagonist",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "DAILYMED"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N0000175745",
+          "className": "N-methyl-D-aspartate Receptor Antagonist",
+          "classType": "EPC"
+        },
+        "rela": "has_epc",
+        "relaSource": "FDASPL"
+      },
+      {
+        "minConcept": {
+          "rxcui": "6719",
+          "name": "memantine",
+          "tty": "IN"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATC"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996561",
+          "name": "memantine hydrochloride 10 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996561",
+          "name": "memantine hydrochloride 10 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996563",
+          "name": "memantine hydrochloride 10 MG Oral Tablet [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996563",
+          "name": "memantine hydrochloride 10 MG Oral Tablet [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996571",
+          "name": "memantine hydrochloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996571",
+          "name": "memantine hydrochloride 5 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996572",
+          "name": "{21 (memantine hydrochloride 10 MG Oral Tablet) / 28 (memantine hydrochloride 5 MG Oral Tablet) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996572",
+          "name": "{21 (memantine hydrochloride 10 MG Oral Tablet) / 28 (memantine hydrochloride 5 MG Oral Tablet) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996574",
+          "name": "memantine hydrochloride 5 MG Oral Tablet [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996574",
+          "name": "memantine hydrochloride 5 MG Oral Tablet [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996594",
+          "name": "24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996594",
+          "name": "24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996597",
+          "name": "24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996597",
+          "name": "24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996603",
+          "name": "24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996603",
+          "name": "24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996605",
+          "name": "24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996605",
+          "name": "24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996609",
+          "name": "24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996609",
+          "name": "24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996611",
+          "name": "24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996611",
+          "name": "24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996615",
+          "name": "24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996615",
+          "name": "24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996617",
+          "name": "24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996617",
+          "name": "24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule [Namenda]",
+          "tty": "SBD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996624",
+          "name": "{7 (24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996624",
+          "name": "{7 (24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule) / 7 (24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule) } Pack",
+          "tty": "GPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996633",
+          "name": "{7 (24 HR memantine hydrochloride 14 MG Extended Release Oral Capsule [Namenda]) / 7 (24 HR memantine hydrochloride 21 MG Extended Release Oral Capsule [Namenda]) / 7 (24 HR memantine hydrochloride 28 MG Extended Release Oral Capsule [Namenda]) / 7 (24 HR memantine hydrochloride 7 MG Extended Release Oral Capsule [Namenda]) } Pack [Namenda 28 Titration Pack]",
+          "tty": "BPCK"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996740",
+          "name": "memantine hydrochloride 2 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996740",
+          "name": "memantine hydrochloride 2 MG/ML Oral Solution",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996752",
+          "name": "memantine hydrochloride 20 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "CN900",
+          "className": "CNS MEDICATIONS,OTHER",
+          "classType": "VA"
+        },
+        "rela": "has_VAClass_extended",
+        "relaSource": "VA"
+      },
+      {
+        "minConcept": {
+          "rxcui": "996752",
+          "name": "memantine hydrochloride 20 MG Oral Tablet",
+          "tty": "SCD"
+        },
+        "rxclassMinConceptItem": {
+          "classId": "N06DX",
+          "className": "Other anti-dementia drugs",
+          "classType": "ATC1-4"
+        },
+        "rela": "",
+        "relaSource": "ATCPROD"
+      }
+    ]
+  }
+}
