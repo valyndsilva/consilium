@@ -3,9 +3,17 @@
 No LLM in this codebase ever produces a bare string: every call here is
 constrained by a JSON schema, so what comes back is already the shape the
 caller asked for.
+
+Set GROQ_CACHE_DIR to cache responses to disk, keyed on (system, user,
+schema, model). Unset in production: a stale cached response would be wrong.
+It exists purely so re-running a fixture during development, after a change
+unrelated to prompts, does not re-spend a real call.
 """
 
+import hashlib
 import json
+import os
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -18,12 +26,27 @@ GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 FAST_MODEL = "openai/gpt-oss-20b"
 STRONG_MODEL = "openai/gpt-oss-120b"
 
+# USD per token, input/output. Source: console.groq.com pricing, 2026.
+_PRICING_PER_TOKEN = {
+    "openai/gpt-oss-20b": (0.075 / 1_000_000, 0.30 / 1_000_000),
+    "openai/gpt-oss-120b": (0.15 / 1_000_000, 0.60 / 1_000_000),
+}
+
 
 class GroqCompletion:
-    def __init__(self, content: dict[str, Any], prompt_tokens: int, completion_tokens: int) -> None:
+    def __init__(
+        self, content: dict[str, Any], prompt_tokens: int, completion_tokens: int, model: str
+    ) -> None:
         self.content = content
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
+        input_rate, output_rate = _PRICING_PER_TOKEN[model]
+        self.cost_usd = prompt_tokens * input_rate + completion_tokens * output_rate
+
+
+def _cache_path(cache_dir: str, system: str, user: str, schema_name: str, model: str) -> Path:
+    key = hashlib.sha256(f"{system}|{user}|{schema_name}|{model}".encode()).hexdigest()
+    return Path(cache_dir) / f"{key}.json"
 
 
 async def complete_json(
@@ -35,6 +58,12 @@ async def complete_json(
     model: str = FAST_MODEL,
     timeout: float = 20.0,
 ) -> GroqCompletion:
+    cache_dir = os.environ.get("GROQ_CACHE_DIR")
+    cache_file = _cache_path(cache_dir, system, user, schema_name, model) if cache_dir else None
+    if cache_file is not None and cache_file.exists():
+        cached = json.loads(cache_file.read_text())
+        return GroqCompletion(**cached, model=model)
+
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(
             GROQ_CHAT_URL,
@@ -55,8 +84,19 @@ async def complete_json(
     body = response.json()
     content = json.loads(body["choices"][0]["message"]["content"])
     usage = body["usage"]
-    return GroqCompletion(
+    completion = GroqCompletion(
         content=content,
         prompt_tokens=usage["prompt_tokens"],
         completion_tokens=usage["completion_tokens"],
+        model=model,
     )
+
+    if cache_file is not None:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps({
+            "content": completion.content,
+            "prompt_tokens": completion.prompt_tokens,
+            "completion_tokens": completion.completion_tokens,
+        }))
+
+    return completion

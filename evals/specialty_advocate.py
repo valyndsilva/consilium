@@ -14,8 +14,8 @@ from fixtures.patient_a import patient_a
 
 async def eval_defends_only_own_drugs(groq_key: str, voyage_key: str, db_url: str) -> tuple[bool, str]:
     patient, regimen, _ = patient_a()
-    mappings = await map_indications(patient, regimen, groq_key)
-    position = await specialty_advocate(
+    mappings, _cost = await map_indications(patient, regimen, groq_key)
+    position, _cost = await specialty_advocate(
         SpecialtyId("cardiology"), patient, regimen, mappings, groq_key, voyage_key, db_url
     )
     own_ids = {d.id for d in regimen if d.prescriber_specialty == "cardiology"}
@@ -25,8 +25,8 @@ async def eval_defends_only_own_drugs(groq_key: str, voyage_key: str, db_url: st
 
 async def eval_objections_are_compact(groq_key: str, voyage_key: str, db_url: str) -> tuple[bool, str]:
     patient, regimen, _ = patient_a()
-    mappings = await map_indications(patient, regimen, groq_key)
-    position = await specialty_advocate(
+    mappings, _cost = await map_indications(patient, regimen, groq_key)
+    position, _cost = await specialty_advocate(
         SpecialtyId("psychiatry"), patient, regimen, mappings, groq_key, voyage_key, db_url
     )
     too_long = [o for o in position.objections if len(o) > 200]
@@ -38,8 +38,8 @@ async def eval_cites_real_guideline_refs(groq_key: str, voyage_key: str, db_url:
 
     valid_ids = {e.id for e in GUIDELINE_EXCERPTS}
     patient, regimen, _ = patient_a()
-    mappings = await map_indications(patient, regimen, groq_key)
-    position = await specialty_advocate(
+    mappings, _cost = await map_indications(patient, regimen, groq_key)
+    position, _cost = await specialty_advocate(
         SpecialtyId("rheumatology"), patient, regimen, mappings, groq_key, voyage_key, db_url
     )
     bad = [r for r in position.guideline_refs if r not in valid_ids]

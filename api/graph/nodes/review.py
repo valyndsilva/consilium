@@ -1,20 +1,19 @@
-"""Dummy review node. Phase 2 replaces this with the auditor.
+"""Runs the phase 2 auditor for real: the seven deterministic checks, zero
+LLM calls, against the regimen advocates just argued over."""
 
-Holds for a few seconds so the phase 0 resumability test has a real window to
-kill the API process mid-run rather than racing three near-instant no-ops.
-"""
-
-import asyncio
 from datetime import UTC, datetime
 
+from api.audit.run import run_audit
 from api.graph.state import ConsultState, TimingEntry
 
 
 async def review(state: ConsultState) -> dict:
     started_at = datetime.now(UTC)
-    await asyncio.sleep(8)
+    findings, audit_log = run_audit(state.patient, state.regimen, state.created_at.date())
     ended_at = datetime.now(UTC)
     return {
+        "findings": findings,
+        "audit_log": audit_log,
         "timing": [
             TimingEntry(
                 node="review",

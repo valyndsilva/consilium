@@ -14,7 +14,13 @@ import os
 from datetime import UTC, datetime
 
 from api.agents.specialty_advocate import specialty_advocate
-from api.graph.state import AdvocatePosition, ConsultState, SpecialtyId, TimingEntry
+from api.graph.state import (
+    AdvocatePosition,
+    ConsultState,
+    CostEntry,
+    SpecialtyId,
+    TimingEntry,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,11 +33,12 @@ async def _run_one(
     groq_key: str,
     voyage_key: str,
     db_url: str,
-) -> tuple[str, AdvocatePosition | None, TimingEntry]:
+) -> tuple[str, AdvocatePosition | None, CostEntry | None, TimingEntry]:
     started_at = datetime.now(UTC)
     position: AdvocatePosition | None = None
+    cost: CostEntry | None = None
     try:
-        position = await asyncio.wait_for(
+        position, cost = await asyncio.wait_for(
             specialty_advocate(
                 SpecialtyId(specialty), state.patient, state.regimen,
                 state.indication_mappings, groq_key, voyage_key, db_url,
@@ -40,13 +47,12 @@ async def _run_one(
         )
     except Exception:
         logger.exception("advocate for %s failed, run continues degraded", specialty)
-        position = None
     ended_at = datetime.now(UTC)
     timing = TimingEntry(
         node=f"advocate:{specialty}", started_at=started_at, ended_at=ended_at,
         duration_ms=(ended_at - started_at).total_seconds() * 1000,
     )
-    return specialty, position, timing
+    return specialty, position, cost, timing
 
 
 async def advocates(state: ConsultState) -> dict:
@@ -54,6 +60,11 @@ async def advocates(state: ConsultState) -> dict:
     groq_key = os.environ["GROQ_API_KEY"]
     voyage_key = os.environ["VOYAGE_AI_API_KEY"]
     db_url = os.environ["DATABASE_URL_DIRECT"]
+
+    spent = sum(entry.cost_usd for entry in state.cost_ledger)
+    if spent >= state.cost_ceiling:
+        logger.warning("cost ceiling reached before advocate fan-out, skipping")
+        return {"specialties": [SpecialtyId(s) for s in specialties], "positions": {}}
 
     fanout_started = datetime.now(UTC)
     results = await asyncio.gather(
@@ -63,10 +74,13 @@ async def advocates(state: ConsultState) -> dict:
 
     positions: dict[SpecialtyId, AdvocatePosition] = {}
     timings: list[TimingEntry] = []
-    for specialty, position, timing in results:
+    costs: list[CostEntry] = []
+    for specialty, position, cost, timing in results:
         timings.append(timing)
         if position is not None:
             positions[SpecialtyId(specialty)] = position
+        if cost is not None:
+            costs.append(cost)
 
     concurrent_ms = (fanout_ended - fanout_started).total_seconds() * 1000
     sequential_ms = sum(t.duration_ms for t in timings if t.duration_ms is not None)
@@ -82,5 +96,6 @@ async def advocates(state: ConsultState) -> dict:
     return {
         "specialties": [SpecialtyId(s) for s in specialties],
         "positions": positions,
+        "cost_ledger": costs,
         "timing": timings,
     }

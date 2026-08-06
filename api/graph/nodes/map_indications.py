@@ -9,11 +9,12 @@ from api.graph.state import ConsultState, TimingEntry
 
 async def map_indications(state: ConsultState) -> dict:
     started_at = datetime.now(UTC)
-    mappings = await run_indication_mapper(
+    mappings, cost = await run_indication_mapper(
         state.patient, state.regimen, os.environ["GROQ_API_KEY"]
     )
     return {
         "indication_mappings": mappings,
+        "cost_ledger": [cost] if cost is not None else [],
         "timing": [
             TimingEntry(
                 node="map_indications",

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from api.agents.groq import FAST_MODEL, complete_json
 from api.graph.state import (
     AdvocatePosition,
+    CostEntry,
     DrugEntry,
     DrugRef,
     IndicationMapping,
@@ -65,7 +66,7 @@ async def specialty_advocate(
     groq_api_key: str,
     voyage_api_key: str,
     database_url: str,
-) -> AdvocatePosition:
+) -> tuple[AdvocatePosition, CostEntry]:
     own_drugs, context = _isolated_context(specialty, regimen, indication_mappings, patient.age)
 
     engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
@@ -91,10 +92,15 @@ async def specialty_advocate(
         model=FAST_MODEL,
     )
 
-    return AdvocatePosition(
+    position = AdvocatePosition(
         specialty=specialty,
         defended=[DrugRef(d.id) for d in own_drugs],
         rationale=result.content["rationale"],
         guideline_refs=[e.id for e in excerpts],
         objections=result.content["objections"],
     )
+    cost = CostEntry(
+        node=f"advocate:{specialty}", prompt_tokens=result.prompt_tokens,
+        completion_tokens=result.completion_tokens, cost_usd=result.cost_usd,
+    )
+    return position, cost

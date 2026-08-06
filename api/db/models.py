@@ -1,10 +1,11 @@
-"""SQLAlchemy models. The first is GuidelineEmbedding, phase 4's retrieval
-corpus. Migrated with Alembic against the empty baseline from phase 3."""
+"""SQLAlchemy models, migrated with Alembic against the phase 3 baseline."""
+
+from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-# voyage-3.5-lite's default output dimension.
+# voyage-4-lite's default output dimension.
 EMBEDDING_DIM = 1024
 
 
@@ -13,6 +14,8 @@ class Base(DeclarativeBase):
 
 
 class GuidelineEmbedding(Base):
+    """Phase 4's retrieval corpus."""
+
     __tablename__ = "guideline_embeddings"
 
     id: Mapped[str] = mapped_column(primary_key=True)
@@ -21,3 +24,18 @@ class GuidelineEmbedding(Base):
     text: Mapped[str]
     source_citation: Mapped[str]
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
+
+
+class ConsultRecord(Base):
+    """One row per submitted consult, fixture or clinician-entered alike.
+
+    LangGraph's checkpointer holds the full state blob keyed by consult_id;
+    this table exists only so consults can be listed and looked up without
+    deserialising every checkpoint to find them.
+    """
+
+    __tablename__ = "consult_records"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    status: Mapped[str]
+    created_at: Mapped[datetime]

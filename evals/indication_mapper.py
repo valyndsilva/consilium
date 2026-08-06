@@ -13,7 +13,7 @@ from fixtures.patient_b import patient_b
 
 async def eval_every_drug_gets_a_mapping(api_key: str) -> tuple[bool, str]:
     patient, regimen, _ = patient_a()
-    mappings = await map_indications(patient, regimen, api_key)
+    mappings, _cost = await map_indications(patient, regimen, api_key)
     mapped_ids = {m.drug_ref for m in mappings}
     regimen_ids = {d.id for d in regimen}
     ok = mapped_ids == regimen_ids
@@ -22,7 +22,7 @@ async def eval_every_drug_gets_a_mapping(api_key: str) -> tuple[bool, str]:
 
 async def eval_condition_refs_resolve(api_key: str) -> tuple[bool, str]:
     patient, regimen, _ = patient_b()
-    mappings = await map_indications(patient, regimen, api_key)
+    mappings, _cost = await map_indications(patient, regimen, api_key)
     valid_conditions = {c.id for c in patient.conditions}
     bad = [m for m in mappings if m.condition_ref is not None and m.condition_ref not in valid_conditions]
     return len(bad) == 0, f"{len(bad)} mappings reference a condition not on the patient's list"
@@ -33,7 +33,7 @@ async def eval_documented_indication_flagged(api_key: str) -> tuple[bool, str]:
     narrative). A reasonable mapper should either infer a plausible one or
     say it found none; it should never silently omit the drug."""
     patient, regimen, _ = patient_a()
-    mappings = await map_indications(patient, regimen, api_key)
+    mappings, _cost = await map_indications(patient, regimen, api_key)
     furosemide = next((m for m in mappings if m.drug_ref == "a-furosemide"), None)
     return furosemide is not None, "furosemide present in mapper output"
 

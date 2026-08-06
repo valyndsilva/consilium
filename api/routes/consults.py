@@ -1,72 +1,74 @@
-"""HTTP only. POST starts a run, GET streams node events over SSE."""
+"""HTTP only. POST starts a run, GET streams node events over SSE,
+POST .../approve resumes a run paused at the sign-off gate."""
 
 import asyncio
 import json
+import os
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request
+from langgraph.types import Command
+from pydantic import BaseModel
+from sqlalchemy import insert, update
+from sqlalchemy.ext.asyncio import create_async_engine
 from sse_starlette.sse import EventSourceResponse
 
-from api.graph.state import (
-    ConsultId,
-    ConsultState,
-    DrugEntry,
-    DrugRef,
-    Patient,
-    SpecialtyId,
-)
+from api.db.models import ConsultRecord
+from api.graph.state import ConsultId, ConsultState, DrugEntry, Patient
 
 router = APIRouter()
 
 TERMINAL_STATUSES = {"completed", "failed", "escalated"}
 
 
-def _placeholder_patient_and_regimen() -> tuple[Patient, list[DrugEntry]]:
-    """Phase 0 has no fixtures yet. A single-drug placeholder exercises the
-    graph without depending on phase 3 fixture work."""
-    patient = Patient(
-        age=82,
-        sex="female",
-        weight_kg=61.0,
-        egfr=None,
-        egfr_measured_at=None,
-        conditions=[],
-        events=[],
-        labs={},
-    )
-    regimen = [
-        DrugEntry(
-            id=DrugRef("drug-01"),
-            substance="metformin",
-            dose=500,
-            unit="mg",
-            frequency="twice daily",
-            route="oral",
-            started=date(2020, 1, 1),
-            prescriber_specialty=SpecialtyId("endocrinology"),
-            indication_ref=None,
+class StartConsultRequest(BaseModel):
+    patient: Patient
+    regimen: list[DrugEntry]
+    cost_ceiling: float = 5.0
+
+
+class ApproveRequest(BaseModel):
+    approved: bool
+    annotation: str | None = None
+
+
+async def _record_consult(database_url: str, consult_id: str, status: str, created_at: datetime) -> None:
+    engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
+    async with engine.begin() as conn:
+        await conn.execute(
+            insert(ConsultRecord).values(id=consult_id, status=status, created_at=created_at)
         )
-    ]
-    return patient, regimen
+    await engine.dispose()
+
+
+async def _sync_consult_status(database_url: str, consult_id: str, status: str) -> None:
+    engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
+    async with engine.begin() as conn:
+        await conn.execute(
+            update(ConsultRecord).where(ConsultRecord.id == consult_id).values(status=status)
+        )
+    await engine.dispose()
 
 
 @router.post("/consults")
-async def start_consult(request: Request) -> dict:
+async def start_consult(request: Request, body: StartConsultRequest) -> dict:
     graph = request.app.state.graph
     consult_id = ConsultId(f"consult-{uuid.uuid4().hex[:8]}")
-    patient, regimen = _placeholder_patient_and_regimen()
+    created_at = datetime.now(UTC)
 
     initial_state = ConsultState(
         consult_id=consult_id,
         status="created",
-        created_at=datetime.now(UTC),
-        patient=patient,
-        regimen=regimen,
-        specialties=[SpecialtyId("endocrinology")],
-        cost_ceiling=5.0,
+        created_at=created_at,
+        patient=body.patient,
+        regimen=body.regimen,
+        specialties=[],
+        cost_ceiling=body.cost_ceiling,
     )
     config = {"configurable": {"thread_id": consult_id}}
+
+    await _record_consult(os.environ["DATABASE_URL_DIRECT"], consult_id, "created", created_at)
 
     first_checkpoint = asyncio.Event()
 
@@ -76,12 +78,32 @@ async def start_consult(request: Request) -> dict:
         ):
             first_checkpoint.set()
         first_checkpoint.set()
+        snapshot = await graph.aget_state(config)
+        final_status = snapshot.values.get("status", "created")
+        await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
 
     asyncio.create_task(run())
-    # Wait for the first node to check in before responding, so a client that
-    # immediately opens the SSE stream is guaranteed to find a checkpoint.
     await asyncio.wait_for(first_checkpoint.wait(), timeout=10)
     return {"consult_id": consult_id}
+
+
+@router.post("/consults/{consult_id}/approve")
+async def approve_consult(consult_id: str, body: ApproveRequest, request: Request) -> dict:
+    graph = request.app.state.graph
+    config = {"configurable": {"thread_id": consult_id}}
+
+    async for _ in graph.astream(
+        Command(resume={"approved": body.approved, "annotation": body.annotation}),
+        config,
+        stream_mode="updates",
+    ):
+        pass
+
+    snapshot = await graph.aget_state(config)
+    final_status = snapshot.values.get("status")
+    if final_status:
+        await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
+    return {"consult_id": consult_id, "status": final_status}
 
 
 @router.get("/consults/{consult_id}/stream")
@@ -109,7 +131,7 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
                 ),
             }
 
-        if status in TERMINAL_STATUSES:
+        if status in TERMINAL_STATUSES or status == "awaiting_signoff":
             seq += 1
             yield {
                 "event": "node_update",
@@ -137,8 +159,8 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
         # Resuming with None input continues from the last completed node in
         # the checkpoint, whether this process ran the earlier nodes or a
         # previous process did before being killed.
-        async for update in graph.astream(None, config, stream_mode="updates"):
-            for node_name, node_update in update.items():
+        async for graph_update in graph.astream(None, config, stream_mode="updates"):
+            for node_name, node_update in graph_update.items():
                 seq += 1
                 yield {
                     "event": "node_update",

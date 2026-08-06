@@ -197,6 +197,7 @@ class ConsultState(BaseModel):
     timing: Annotated[list[TimingEntry], operator.add] = Field(default_factory=list)
 
     awaiting_signoff: SignoffRequest | None = None
+    report: str | None = None
 
     @model_validator(mode="after")
     def _resolve_references(self) -> "ConsultState":
