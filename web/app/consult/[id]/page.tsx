@@ -19,10 +19,13 @@ export default function ConsultPage() {
   const [elapsed, setElapsed] = useState(0);
   const stateRef = useRef<ConsultState | null>(null);
 
+  const active = state ? ["created", "running"].includes(state.status) : true;
+
   useEffect(() => {
+    if (!active) return;
     const timer = setInterval(() => setElapsed(Date.now() - startedAt), 1000);
     return () => clearInterval(timer);
-  }, [startedAt]);
+  }, [startedAt, active]);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,53 +77,76 @@ export default function ConsultPage() {
     : state.regimen;
 
   return (
-    <div className="min-h-full bg-neutral-50 px-8 py-6 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
-        <header className="flex items-center justify-between border-b border-neutral-200 pb-3 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-          <span className="font-mono">{state.consult_id}</span>
-          <div className="flex gap-4">
-            <span>{Math.floor(elapsed / 1000)}s elapsed</span>
+    <div className="min-h-full bg-neutral-50 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      <nav className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900/50">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-4">
+          <a
+            href="/"
+            className="flex items-center gap-2 text-lg font-semibold tracking-tight text-neutral-950 no-underline hover:text-neutral-600 dark:text-neutral-50 dark:hover:text-neutral-300"
+          >
+            <span aria-hidden>←</span> consilium
+          </a>
+          <div className="flex items-center gap-5 text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="font-mono">{state.consult_id}</span>
+            {active && <span>{Math.floor(elapsed / 1000)}s elapsed</span>}
             <span className="font-mono tabular-nums">${cost.toFixed(4)}</span>
-            <span>{state.status}</span>
+            <span className="border border-neutral-300 px-1.5 py-0.5 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300">
+              {state.status}
+            </span>
             <a href={`/consult/${params.id}/trace`} className="underline">trace</a>
           </div>
-        </header>
+        </div>
+      </nav>
 
-        <div className="grid grid-cols-[240px_1fr_320px] gap-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-8 py-6">
+
+        <div className="grid grid-cols-[240px_1fr] gap-6">
           <aside>
             <h2 className="mb-3 text-sm text-neutral-500 dark:text-neutral-400">specialists</h2>
             <SpecialtyPanel specialties={state.specialties} positions={state.positions} status={state.status} />
           </aside>
 
-          <main>
-            <h2 className="mb-3 text-sm text-neutral-500 dark:text-neutral-400">
-              {latestProposal ? "regimen diff" : "regimen"}
-            </h2>
-            {latestProposal ? (
-              <>
-                <RegimenDiff regimen={state.regimen} changes={latestProposal.changes} />
-                <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-                  {afterRegimen.length} of {state.regimen.length} medications remain
-                </p>
-              </>
-            ) : (
-              <RegimenTable regimen={state.regimen} />
+          <main className="flex flex-col gap-8">
+            {state.report && (
+              <section className="border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+                <h2 className="mb-2 text-sm text-neutral-500 dark:text-neutral-400">report</h2>
+                <p className="whitespace-pre-wrap text-sm">{state.report}</p>
+                {state.awaiting_signoff && state.awaiting_signoff.status !== "pending" && (
+                  <div className="mt-4 border-t border-neutral-200 pt-3 text-sm dark:border-neutral-800">
+                    <p className="font-medium">{state.awaiting_signoff.status}</p>
+                    {state.awaiting_signoff.annotation && (
+                      <p className="mt-1 whitespace-pre-wrap text-neutral-600 dark:text-neutral-400">
+                        {state.awaiting_signoff.annotation}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </section>
             )}
+
+            <section>
+              <h2 className="mb-3 text-sm text-neutral-500 dark:text-neutral-400">
+                {latestProposal ? "regimen diff" : "regimen"}
+              </h2>
+              {latestProposal ? (
+                <>
+                  <RegimenDiff regimen={state.regimen} changes={latestProposal.changes} />
+                  <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+                    {afterRegimen.length} of {state.regimen.length} medications remain
+                  </p>
+                </>
+              ) : (
+                <RegimenTable regimen={state.regimen} />
+              )}
+            </section>
+
+            <section>
+              <h2 className="mb-3 text-sm text-neutral-500 dark:text-neutral-400">findings</h2>
+              <FindingsPanel findings={state.findings} />
+              <Ledger ledger={state.ledger} />
+            </section>
           </main>
-
-          <aside>
-            <h2 className="mb-3 text-sm text-neutral-500 dark:text-neutral-400">findings</h2>
-            <FindingsPanel findings={state.findings} />
-            <Ledger ledger={state.ledger} />
-          </aside>
         </div>
-
-        {state.report && (
-          <section className="border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
-            <h2 className="mb-2 text-sm text-neutral-500 dark:text-neutral-400">report</h2>
-            <p className="whitespace-pre-wrap">{state.report}</p>
-          </section>
-        )}
       </div>
 
       {state.status === "awaiting_signoff" && latestProposal && (

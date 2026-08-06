@@ -38,7 +38,7 @@ export function SpecialtyPanel({
               <span className="text-sm font-medium">{specialty}</span>
               {!position && (
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  {stillRunning ? "arguing…" : "no position formed"}
+                  {stillRunning ? "arguing…" : "didn't weigh in"}
                 </span>
               )}
             </div>

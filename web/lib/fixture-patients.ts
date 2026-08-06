@@ -102,7 +102,25 @@ const regimenC: DrugEntry[] = [
 ];
 
 export const FIXTURE_PATIENTS: FixturePatient[] = [
-  { id: "patient-a", label: "moderate", description: "9 drugs, 3 specialties, 4 planted findings", patient: patientA, regimen: regimenA },
-  { id: "patient-b", label: "complex", description: "14 drugs, 5 specialties, cascade, interaction, renal, one undeterminable", patient: patientB, regimen: regimenB },
-  { id: "patient-c", label: "near-clean", description: "6 drugs, one minor finding, proves no over-flagging", patient: patientC, regimen: regimenC },
+  {
+    id: "patient-c",
+    label: "6 medications",
+    description: "gout, atrial fibrillation, hypertension — a straightforward regimen with one flag to review.",
+    patient: patientC,
+    regimen: regimenC,
+  },
+  {
+    id: "patient-a",
+    label: "9 medications",
+    description: "psychiatry and rheumatology overlap: a duplicate antidepressant and a fall-risk sedative.",
+    patient: patientA,
+    regimen: regimenA,
+  },
+  {
+    id: "patient-b",
+    label: "14 medications",
+    description: "five specialists, no eGFR (kidney function) on file — a drug interaction, a prescribing cascade, and one renal-dosing check left undetermined.",
+    patient: patientB,
+    regimen: regimenB,
+  },
 ];

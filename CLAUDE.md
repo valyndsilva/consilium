@@ -15,8 +15,8 @@ Specialty advocate agents defend their own prescriptions in isolated context. A
 mediator proposes a reduced regimen. A deterministic auditor checks that regimen
 against published clinical data before any human sees it.
 
-Tagline: five specialists prescribed for one patient and never met. This is the
-meeting.
+Tagline: a drug prescribed to treat the side effect of another drug. Nobody
+caught it, because the specialists never compared notes.
 
 Three things must be visibly true to anyone reading the output within sixty
 seconds:
