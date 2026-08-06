@@ -20,16 +20,22 @@ database_url = os.environ["DATABASE_URL_DIRECT"].replace(
 )
 config.set_main_option("sqlalchemy.url", database_url)
 
-# No application models exist yet: phases 0-2 built ConsultState (a Pydantic
-# model serialised whole by LangGraph's own checkpointer) and data/ (static,
-# committed, never persisted to Postgres). This baseline is intentionally
-# empty; target_metadata gets set once the first SQLAlchemy model exists.
-target_metadata = None
+from api.db.models import Base  # noqa: E402
 
-# other values from the config, defined by the needs of env.py,
-# can be acquired:
-# my_important_option = config.get_main_option("my_important_option")
-# ... etc.
+target_metadata = Base.metadata
+
+# LangGraph's checkpointer owns checkpoints/checkpoint_blobs/checkpoint_writes/
+# checkpoint_migrations and manages their schema itself via checkpointer.setup().
+# Alembic must never see, let alone drop, tables it did not create.
+_CHECKPOINTER_TABLES = {
+    "checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations",
+}
+
+
+def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
+    if type_ == "table":
+        return name not in _CHECKPOINTER_TABLES
+    return True
 
 
 def run_migrations_offline() -> None:
@@ -50,6 +56,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_name=include_name,
     )
 
     with context.begin_transaction():
@@ -71,7 +78,9 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            include_name=include_name,
         )
 
         with context.begin_transaction():
