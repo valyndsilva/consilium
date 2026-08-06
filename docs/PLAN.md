@@ -100,11 +100,14 @@ from here on.
 
 ---
 
-## Phase 4: extraction, indication mapping, advocates
+## Phase 4: indication mapping, advocates
 
 Goal: the agents, with genuine concurrency.
 
-- Regimen extractor into typed drug entries
+A regimen enters the system through the structured entry form built in phase
+5, already typed: no free-text extraction step exists or is planned. The
+clinician enters each medication as a row, not a paragraph.
+
 - Indication mapper linking drugs to conditions, flagging drugs with no
   documented indication
 - Specialty advocate, one instance per specialty present, instantiated
@@ -120,7 +123,7 @@ degraded rather than failing.
 
 ---
 
-## Phase 5: mediation, ledger, sign-off gate
+## Phase 5: mediation, ledger, sign-off gate, regimen entry
 
 - Mediator proposing a reduced regimen, resolving advocate conflicts
 - Coverage floor enforced by the auditor, not the mediator
@@ -133,9 +136,23 @@ degraded rather than failing.
 - The full frontend: all four screens in DESIGN.md, rendered from real auditor
   and mediator output rather than a hand-authored fixture. The SSE consumer
   switches from the phase 0 mock event source to the live stream.
+- Regimen entry form: a clinician enters patient demographics and adds,
+  edits or removes medication rows directly, styled as the regimen chart
+  itself, substance, dose, unit, frequency, route, started, prescriber
+  specialty, per row. No free text, no extraction step, no chat box. This
+  is the primary way a real regimen enters the system; the three fixtures
+  remain for the pre-seeded demo experience and stay available alongside it.
+- `POST /consults` accepts the entered patient and regimen, replacing the
+  phase 0 placeholder patient it has used until now.
+- `ConsultRecord`: the first real SQLAlchemy model, one row per submitted
+  consult (id, status, created_at), migrated with Alembic against the
+  baseline from phase 3. Needed once entered regimens, not just fixtures,
+  have to be listed and looked up outside LangGraph's checkpoint blobs.
 
 **Acceptance:** start a run, hit the gate, close the browser entirely, reopen,
-approve, and watch it resume from the exact node.
+approve, and watch it resume from the exact node. Separately: a clinician can
+add, edit and remove medications in the entry form and run a consultation
+against their own entered regimen, not only the three fixtures.
 
 ---
 

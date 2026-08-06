@@ -116,8 +116,8 @@ evidence, source citation and a human-readable message. Never a bare string.
   Alembic uses the direct connection string, the app uses the pooled one.
   Disable prepared statement caching on the pooled connection or the checkpointer
   will fail intermittently.
-- LLM: Groq for the advocate fan-out. A stronger model for extraction, indication
-  mapping, mediation and the report.
+- LLM: Groq for the advocate fan-out. A stronger model for indication mapping,
+  mediation and the report.
 - Frontend: Next.js App Router, TypeScript, Tailwind, server components by default
 - Clinical data: openFDA, published STOPP/START criteria, published
   anticholinergic burden scale. Snapshotted once into `data/`, committed, never
