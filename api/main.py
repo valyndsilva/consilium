@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from api.db.checkpointer import open_checkpointer
 from api.graph.graph import build_graph
@@ -18,6 +19,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Consilium", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    # Local dev only: the Next.js dev server on a different port. Phase 8's
+    # deploy makes this the real Vercel origin, not a wildcard.
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 app.include_router(consults_router)
 
 

@@ -36,7 +36,7 @@ export function RegimenTable({ regimen }: { regimen: DrugEntry[] }) {
               <span
                 aria-hidden
                 className="block h-4 w-1"
-                style={{ backgroundColor: specialtyTint(drug.prescriberSpecialty) }}
+                style={{ backgroundColor: specialtyTint(drug.prescriber_specialty) }}
               />
             </td>
             <td className="py-2 pr-4">{drug.substance}</td>
@@ -47,7 +47,7 @@ export function RegimenTable({ regimen }: { regimen: DrugEntry[] }) {
             <td className="py-2 pr-4">{drug.frequency}</td>
             <td className="py-2 pr-4">{drug.route}</td>
             <td className="py-2 pr-4 font-mono tabular-nums">{drug.started}</td>
-            <td className="py-2">{drug.prescriberSpecialty}</td>
+            <td className="py-2">{drug.prescriber_specialty}</td>
           </tr>
         ))}
       </tbody>

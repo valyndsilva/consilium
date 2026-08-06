@@ -1,7 +1,7 @@
 import type { DrugEntry, RegimenChange } from "@/lib/types";
 
 function changeFor(drugId: string, changes: RegimenChange[]): RegimenChange | undefined {
-  return changes.find((c) => c.drugRef === drugId);
+  return changes.find((c) => c.drug_ref === drugId);
 }
 
 export function RegimenDiff({

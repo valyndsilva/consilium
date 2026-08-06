@@ -22,6 +22,20 @@ router = APIRouter()
 TERMINAL_STATUSES = {"completed", "failed", "escalated"}
 
 
+def _json_default(value: object) -> object:
+    # Node return dicts and checkpoint snapshots hold live Pydantic model
+    # instances (Proposal, Finding, ...), not pre-serialised dicts. Without
+    # this, json.dumps falls back to str(), turning nested objects into
+    # Python repr strings the frontend can't parse as JSON.
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json")
+    return str(value)
+
+
+def _dump(payload: dict) -> str:
+    return json.dumps(payload, default=_json_default)
+
+
 class StartConsultRequest(BaseModel):
     patient: Patient
     regimen: list[DrugEntry]
@@ -120,14 +134,13 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
             seq += 1
             yield {
                 "event": "node_update",
-                "data": json.dumps(
+                "data": _dump(
                     {
                         "event": "snapshot",
                         "seq": seq,
                         "node": None,
                         "data": snapshot.values,
-                    },
-                    default=str,
+                    }
                 ),
             }
 
@@ -135,7 +148,7 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
             seq += 1
             yield {
                 "event": "node_update",
-                "data": json.dumps(
+                "data": _dump(
                     {"event": "complete", "seq": seq, "node": None, "data": {}}
                 ),
             }
@@ -145,7 +158,7 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
             seq += 1
             yield {
                 "event": "node_update",
-                "data": json.dumps(
+                "data": _dump(
                     {
                         "event": "error",
                         "seq": seq,
@@ -164,21 +177,20 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
                 seq += 1
                 yield {
                     "event": "node_update",
-                    "data": json.dumps(
+                    "data": _dump(
                         {
                             "event": "node_update",
                             "seq": seq,
                             "node": node_name,
                             "data": node_update,
-                        },
-                        default=str,
+                        }
                     ),
                 }
 
         seq += 1
         yield {
             "event": "node_update",
-            "data": json.dumps(
+            "data": _dump(
                 {"event": "complete", "seq": seq, "node": None, "data": {}}
             ),
         }
