@@ -1,0 +1,19 @@
+[
+  {
+    "rule_id": "prescribing-cascade:amlodipine:furosemide",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "i-amlodipine",
+      "i-furosemide"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-B-loop-diuretic",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "i-furosemide"
+    ]
+  }
+]

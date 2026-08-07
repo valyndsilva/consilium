@@ -1,0 +1,36 @@
+[
+  {
+    "rule_id": "duplicate-classes:ssri",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "a-citalopram",
+      "a-sertraline"
+    ]
+  },
+  {
+    "rule_id": "interactions:furosemide:ibuprofen",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "a-furosemide",
+      "a-ibuprofen"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-B-loop-diuretic",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "a-furosemide"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-D5",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "a-diazepam"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "rule_id": "renal-dosing:digoxin",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "d-digoxin"
+    ]
+  },
+  {
+    "rule_id": "renal-dosing:gabapentin",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "d-gabapentin"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:START-A1",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": []
+  }
+]

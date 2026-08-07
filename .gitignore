@@ -10,6 +10,8 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .groq_cache/
+.voyage_cache/
+evals/results.json
 
 node_modules/
 .next/

@@ -189,29 +189,60 @@ uv run python -m api.audit.cli --patient fixtures/patient_b.json
 | A, moderate | 9 | 3 | 4 findings |
 | B, complex | 14 | 5 | Cascade, interaction, renal issue, one undeterminable |
 | C, near-clean | 6 | 2 | 1 minor finding |
+| D, renal impairment | 2 | 2 | Renal dosing fail, missing anticoagulation (START) |
+| E, duplicate sedatives | 4 | 2 | Duplicate benzodiazepine class, TCA after a fall |
+| F, antipsychotic and PPI | 2 | 2 | Antipsychotic after a fall, undocumented long-term PPI |
+| G, NSAID and reduced renal function | 2 | 2 | NSAID renal risk, cascade to a second antihypertensive |
+| H, antiemetic cascade | 2 | 2 | Drug-induced parkinsonism treated as new disease |
+| I, oedema cascade | 2 | 1 | Calcium channel blocker oedema treated with a diuretic |
+| J, clean at scale | 4 | 2 | 0 findings |
 
-Patient C exists to prove the system does not over-flag. A tool that flags
-everything is as useless as one that flags nothing.
+Patients C and J exist to prove the system does not over-flag. A tool that
+flags everything is as useless as one that flags nothing. Full detail on what
+was planted in each and why: `fixtures/README.md`.
 
 ---
 
 ## Results
 
-Measured over ten fixture cases. Baseline is a single agent given the whole
-profile in one call.
+Measured over ten fixture cases, `uv run python -m evals.run_eval`. Baseline
+is a single Groq call given the whole patient profile and full regimen at
+once, no isolation, no deterministic auditor behind it.
 
 | Metric | Single agent | Consilium |
 | --- | --- | --- |
-| Findings caught | | |
-| Findings missed | | |
-| False positives | | |
-| Uncited findings | | 0 |
-| Undetermined correctly flagged | | |
-| Wall clock, median | | |
-| Cost per run | | |
+| Findings caught (of 28 total) | 23 | 28 |
+| Findings missed | 5 | 0 |
+| Uncited findings | n/a — the baseline never cites a source | 0 |
+| Undetermined correctly flagged | 0 of 1 | 1 of 1 |
+| Cost per run (Groq only) | $0.0005 | $0.0014 |
 
-Fan-out timing, concurrent against sequential, is recorded in
-`docs/decisions/`.
+The one undetermined case (patient B, digoxin's renal dosing with no eGFR on
+file) is the sharpest single data point here: the single agent does not say
+"cannot determine", it simply never mentions digoxin at all. Guessing by
+omission is still guessing.
+
+Cost is Groq-only on both sides. Consilium's advocates also call Voyage for
+guideline retrieval, uninstrumented in `cost_ledger` (see Limitations), so its
+real total cost is higher than the table shows; the single agent makes no
+retrieval call at all. Both ran on free-tier keys, actual spend $0.
+
+Fan-out, concurrent against sequential, patient B (5 specialties, the largest
+fixture): 9.7s concurrent against 43.4s sequential-equivalent, a 4.5x
+speed-up. Median full-run wall clock across the ten fixtures (extract through
+mediation, excluding the sign-off wait): 11.4s. Single-agent wall clock was
+not separately instrumented in this harness.
+
+**Advocate degradation under this harness's own load, honestly reported:** of
+21 real (non-cached) advocate calls across the ten-fixture run, 16 failed with
+a Voyage 429 despite the retry-with-backoff added to `embed_query` and
+`complete_json`. Running ten fixtures back to back with no pacing is a much
+heavier burst than a single interactive consultation, and it found the free
+tier's real ceiling. Every one of the 28 findings above still matches its
+expected value regardless: `audit/` never calls an LLM and is unaffected by
+an advocate degrading, exactly the isolation CLAUDE.md's architecture
+promises. What degrades is specialty position colour in the UI, never a
+safety finding.
 
 ---
 

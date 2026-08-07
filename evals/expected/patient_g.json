@@ -1,0 +1,19 @@
+[
+  {
+    "rule_id": "prescribing-cascade:ibuprofen:amlodipine",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "g-amlodipine",
+      "g-ibuprofen"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-H-NSAID-renal",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "g-ibuprofen"
+    ]
+  }
+]

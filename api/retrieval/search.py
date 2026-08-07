@@ -4,9 +4,19 @@ Embeds the live query with input_type="query" (Voyage's asymmetric retrieval
 mode, paired with input_type="document" used when the corpus was embedded in
 api/retrieval/embeddings.py) and ranks the specialty's guideline excerpts by
 cosine distance.
+
+Set VOYAGE_CACHE_DIR to cache embeddings to disk, keyed on the query text.
+Unset in production: a stale cached embedding would silently skip retrieval
+of newly added guideline excerpts. It exists purely so re-running a fixture
+during development does not re-spend a real call, mirroring GROQ_CACHE_DIR
+in api/agents/groq.py.
 """
 
 import asyncio
+import hashlib
+import json
+import os
+from pathlib import Path
 
 import httpx
 from sqlalchemy import select
@@ -27,7 +37,17 @@ MAX_RATE_LIMIT_RETRIES = 3
 BACKOFF_SECONDS = [1.0, 2.0, 4.0]
 
 
+def _cache_path(cache_dir: str, query: str) -> Path:
+    key = hashlib.sha256(f"{query}|{MODEL_NAME}".encode()).hexdigest()
+    return Path(cache_dir) / f"{key}.json"
+
+
 async def embed_query(query: str, api_key: str) -> list[float]:
+    cache_dir = os.environ.get("VOYAGE_CACHE_DIR")
+    cache_file = _cache_path(cache_dir, query) if cache_dir else None
+    if cache_file is not None and cache_file.exists():
+        return list(json.loads(cache_file.read_text()))
+
     async with httpx.AsyncClient() as client:
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
             response = await client.post(
@@ -42,7 +62,13 @@ async def embed_query(query: str, api_key: str) -> list[float]:
             delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt]
             await asyncio.sleep(delay)
     response.raise_for_status()
-    return response.json()["data"][0]["embedding"]
+    embedding = response.json()["data"][0]["embedding"]
+
+    if cache_file is not None:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(embedding))
+
+    return list(embedding)
 
 
 async def search_guidelines(

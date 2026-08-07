@@ -10,6 +10,7 @@ It exists purely so re-running a fixture during development, after a change
 unrelated to prompts, does not re-spend a real call.
 """
 
+import asyncio
 import hashlib
 import json
 import os
@@ -31,6 +32,13 @@ _PRICING_PER_TOKEN = {
     "openai/gpt-oss-20b": (0.075 / 1_000_000, 0.30 / 1_000_000),
     "openai/gpt-oss-120b": (0.15 / 1_000_000, 0.60 / 1_000_000),
 }
+
+# Agents fan out or run back-to-back (advocates concurrently, eval harness
+# sequentially), so free-tier rate limits are routinely hit. 429 is
+# transient, so retry with backoff rather than letting the call fail
+# outright, same pattern as api/retrieval/search.py's embed_query.
+MAX_RATE_LIMIT_RETRIES = 3
+BACKOFF_SECONDS = [1.0, 2.0, 4.0]
 
 
 class GroqCompletion:
@@ -65,21 +73,27 @@ async def complete_json(
         return GroqCompletion(**cached, model=model)
 
     async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(
-            GROQ_CHAT_URL,
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                "response_format": {
-                    "type": "json_schema",
-                    "json_schema": {"name": schema_name, "strict": True, "schema": schema},
+        for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
+            response = await client.post(
+                GROQ_CHAT_URL,
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {"name": schema_name, "strict": True, "schema": schema},
+                    },
                 },
-            },
-        )
+            )
+            if response.status_code != 429 or attempt == MAX_RATE_LIMIT_RETRIES:
+                break
+            retry_after = response.headers.get("retry-after")
+            delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt]
+            await asyncio.sleep(delay)
     response.raise_for_status()
     body = response.json()
     content = json.loads(body["choices"][0]["message"]["content"])

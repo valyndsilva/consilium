@@ -1,11 +1,16 @@
 # Fixture patients
 
-Three synthetic patients, engineered for the demo, built entirely from the
-30-substance palette in `data/substances.py`. No new reference data was added
-for these: every finding below traces to a dataset already in `data/`.
+Ten synthetic patients, built entirely from the 30-substance palette in
+`data/substances.py`. No new reference data was added for these: every
+finding below traces to a dataset already in `data/`. Patients A, B and C were
+built in phase 3 for the demo UI; D through J were added in phase 6
+specifically to exercise auditor paths A/B/C don't reach — a real
+renal-dosing fail (not just undetermined), START, duplicate benzodiazepines,
+the antipsychotic and PPI STOPP criteria, all three cascade pairs not already
+covered, and a larger zero-finding clean case.
 
 Run any of them: `uv run python -c "from api.audit.run import run_audit; from fixtures.patient_a import patient_a; print(run_audit(*patient_a()))"`
-(swap `patient_a` for `patient_b` or `patient_c`).
+(swap `patient_a` for any of `patient_b` through `patient_j`).
 
 ---
 
@@ -96,3 +101,117 @@ six drugs sit in distinct therapeutic classes, and eGFR 65 sits safely above
 every threshold that could fire. This patient exists to prove the auditor
 doesn't over-flag a genuinely ordinary regimen — a system that flags
 everything is as useless as one that flags nothing.
+
+---
+
+## Patient D — renal impairment
+
+2 drugs, 2 specialties (cardiology, neurology), 84-year-old male, **eGFR 25**.
+
+**3 findings:**
+
+1. **Renal, moderate** — digoxin at eGFR 25, below its threshold of 60.
+2. **Renal, moderate** — gabapentin at eGFR 25, below its threshold of 60.
+3. **START-A1, moderate** — atrial fibrillation is on the problem list with no
+   vitamin K antagonist (or equivalent) anywhere in the regimen.
+
+The other two fixtures with a renal-threshold substance (B, J) either lack a
+recorded eGFR or sit above every threshold; this is the only fixture where the
+renal check actually fails rather than passing or going undetermined.
+
+---
+
+## Patient E — duplicate sedatives after a fall
+
+4 drugs, 2 specialties (psychiatry, cardiology), 81-year-old female, one fall
+17 days before the reference date.
+
+**5 findings:**
+
+1. **STOPP-D5, moderate** — diazepam, benzodiazepine class, recent fall.
+2. **STOPP-D5, moderate** — lorazepam, same criterion, same fall: the check
+   fires once per matching drug, not once per criterion, so a patient on two
+   benzodiazepines after a fall gets two separate findings.
+3. **STOPP-D-TCA, moderate** — amitriptyline, recent fall.
+4. **Duplicate class, moderate** — diazepam and lorazepam, both
+   benzodiazepines.
+5. **Anticholinergic burden, moderate** — amitriptyline alone scores exactly
+   3, the significance threshold. Deliberately placed at the boundary rather
+   than well above it, to prove the check fires at `>=` and not only when the
+   total is unambiguously high the way patient B's score of 9 is.
+
+---
+
+## Patient F — antipsychotic and an undocumented long-term PPI
+
+2 drugs, 2 specialties (psychiatry, gastroenterology), 88-year-old male, one
+fall 19 days before the reference date.
+
+**2 findings:**
+
+1. **STOPP-D-antipsychotic, moderate** — quetiapine, recent fall.
+2. **STOPP-F-PPI, moderate** — omeprazole, started 2015, `indication_ref` left
+   `None`: over 8 weeks at full dose with no documented reason on file.
+
+---
+
+## Patient G — NSAID in reduced kidney function
+
+2 drugs, 2 specialties (rheumatology, cardiology), 76-year-old female, **eGFR
+45**.
+
+**2 findings:**
+
+1. **STOPP-H-NSAID-renal, moderate** — ibuprofen with eGFR below 50.
+2. **Cascade, moderate** — amlodipine (started 2021) added after ibuprofen
+   (started 2020): NSAID-induced fluid retention read as new hypertension.
+
+---
+
+## Patient H — antiemetic-induced parkinsonism
+
+2 drugs, 2 specialties (gastroenterology, neurology), 79-year-old male, eGFR
+68.
+
+**1 finding:**
+
+1. **Cascade, moderate** — levodopa-carbidopa (started 2022) added after
+   metoclopramide (started 2019): drug-induced parkinsonism treated as
+   Parkinson's disease rather than reconsidering the antiemetic. The only
+   finding this fixture produces, by design, so the cascade check can be
+   verified in isolation from every other check.
+
+---
+
+## Patient I — calcium channel blocker oedema treated with a diuretic
+
+2 drugs, 1 specialty (cardiology), 82-year-old female, eGFR 72.
+
+**2 findings:**
+
+1. **STOPP-B, moderate** — furosemide, `indication_ref` left `None`, no heart
+   failure diagnosis on file.
+2. **Cascade, moderate** — furosemide (started 2022) added after amlodipine
+   (started 2018): the same "ankle swelling, never reviewed" pattern as
+   patient A's STOPP-B finding, but here it's also caught as a cascade,
+   because the trigger and cascade drug are the calcium channel
+   blocker/diuretic pair in `data/cascade_pairs.py`. Two checks, two angles,
+   same underlying prescribing error — not a bug, same as patient B's
+   interaction/cascade overlap.
+
+---
+
+## Patient J — clean, at scale
+
+4 drugs, 2 specialties (cardiology, endocrinology), 68-year-old male, eGFR 85,
+no events.
+
+**0 findings.** Patient C already proves the auditor doesn't over-flag a
+near-clean regimen; this fixture proves the same thing with zero findings
+rather than one, and with four drugs across two specialties rather than six
+across three, specifically as a regression fixture the eval harness can
+assert produces an exactly empty findings list. Every condition (hypertension,
+hyperlipidemia, hypothyroidism, type 2 diabetes) is covered 1:1, all four
+substances sit in distinct therapeutic classes with no interaction or cascade
+pairing between any of them, none carry an anticholinergic score, and eGFR 85
+clears every renal threshold in the dataset.

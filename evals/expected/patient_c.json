@@ -1,0 +1,11 @@
+[
+  {
+    "rule_id": "interactions:allopurinol:warfarin",
+    "verdict": "fail",
+    "severity": "low",
+    "affected_drugs": [
+      "c-allopurinol",
+      "c-warfarin"
+    ]
+  }
+]

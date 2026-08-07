@@ -1,0 +1,43 @@
+[
+  {
+    "rule_id": "anticholinergic-burden",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "e-amitriptyline"
+    ]
+  },
+  {
+    "rule_id": "duplicate-classes:benzodiazepine",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "e-diazepam",
+      "e-lorazepam"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-D-TCA",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "e-amitriptyline"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-D5",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "e-diazepam"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-D5",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "e-lorazepam"
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "rule_id": "stopp-start:STOPP-D-antipsychotic",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "f-quetiapine"
+    ]
+  },
+  {
+    "rule_id": "stopp-start:STOPP-F-PPI",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "f-omeprazole"
+    ]
+  }
+]

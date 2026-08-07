@@ -1,0 +1,70 @@
+[
+  {
+    "rule_id": "anticholinergic-burden",
+    "verdict": "fail",
+    "severity": "high",
+    "affected_drugs": [
+      "b-amitriptyline",
+      "b-digoxin",
+      "b-furosemide",
+      "b-oxybutynin",
+      "b-warfarin"
+    ]
+  },
+  {
+    "rule_id": "coverage-floor:b-anxiety",
+    "verdict": "fail",
+    "severity": "high",
+    "affected_drugs": []
+  },
+  {
+    "rule_id": "coverage-floor:b-cognitive",
+    "verdict": "fail",
+    "severity": "high",
+    "affected_drugs": []
+  },
+  {
+    "rule_id": "interactions:digoxin:furosemide",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "b-digoxin",
+      "b-furosemide"
+    ]
+  },
+  {
+    "rule_id": "interactions:donepezil:oxybutynin",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "b-donepezil",
+      "b-oxybutynin"
+    ]
+  },
+  {
+    "rule_id": "interactions:glipizide:citalopram",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "b-citalopram",
+      "b-glipizide"
+    ]
+  },
+  {
+    "rule_id": "prescribing-cascade:oxybutynin:donepezil",
+    "verdict": "fail",
+    "severity": "moderate",
+    "affected_drugs": [
+      "b-donepezil",
+      "b-oxybutynin"
+    ]
+  },
+  {
+    "rule_id": "renal-dosing:digoxin",
+    "verdict": "undetermined",
+    "severity": null,
+    "affected_drugs": [
+      "b-digoxin"
+    ]
+  }
+]
