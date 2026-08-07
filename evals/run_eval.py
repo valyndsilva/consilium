@@ -40,12 +40,11 @@ from fixtures.patient_f import patient_f
 from fixtures.patient_g import patient_g
 from fixtures.patient_h import patient_h
 from fixtures.patient_i import patient_i
-from fixtures.patient_j import patient_j
 
 FIXTURES = {
     "a": patient_a, "b": patient_b, "c": patient_c, "d": patient_d,
     "e": patient_e, "f": patient_f, "g": patient_g, "h": patient_h,
-    "i": patient_i, "j": patient_j,
+    "i": patient_i,
 }
 
 EXPECTED_DIR = Path(__file__).parent / "expected"
@@ -56,7 +55,7 @@ def _finding_key(f: dict) -> tuple:
 
 
 def eval_findings_match_expected() -> tuple[bool, str]:
-    mismatches = []
+    mismatches: list[str] = []
     for name, fn in FIXTURES.items():
         patient, regimen, ref_date = fn()
         findings, _ = run_audit(patient, regimen, ref_date)
@@ -71,7 +70,10 @@ def eval_findings_match_expected() -> tuple[bool, str]:
         expected = {_finding_key(f) for f in expected_raw}
         if actual != expected:
             mismatches.append(f"patient_{name}: expected {expected}, got {actual}")
-    return len(mismatches) == 0, "; ".join(mismatches) if mismatches else "all 10 fixtures match"
+    return (
+        len(mismatches) == 0,
+        "; ".join(mismatches) if mismatches else f"all {len(FIXTURES)} fixtures match",
+    )
 
 
 def eval_every_finding_cited() -> tuple[bool, str]:

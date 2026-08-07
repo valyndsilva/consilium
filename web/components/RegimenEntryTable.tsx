@@ -20,7 +20,7 @@ function emptyDrug(): DrugEntry {
 }
 
 const FIELD =
-  "rounded-sm border border-neutral-300 bg-white px-2 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-neutral-100 dark:focus:ring-neutral-100";
+  "rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm outline-none transition-colors focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-neutral-100 dark:focus:ring-neutral-100";
 
 const SELECT_FIELD =
   `${FIELD} appearance-none bg-size-[14px] bg-position-[right_0.5rem_center] bg-no-repeat pr-6 bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23737373%22%3E%3Cpath%20d%3D%22M5.5%207.5l4.5%205%204.5-5z%22%2F%3E%3C%2Fsvg%3E')]`;
@@ -128,7 +128,7 @@ export function RegimenEntryTable({
                     type="button"
                     onClick={() => removeRow(index)}
                     aria-label={`remove ${drug.substance || "row"}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-sm border border-transparent text-neutral-400 transition-colors hover:border-neutral-300 hover:text-neutral-900 dark:hover:border-neutral-700 dark:hover:text-neutral-100"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-neutral-400 transition-colors hover:border-neutral-300 hover:text-neutral-900 dark:hover:border-neutral-700 dark:hover:text-neutral-100"
                   >
                     ×
                   </button>
@@ -146,7 +146,7 @@ export function RegimenEntryTable({
       <button
         type="button"
         onClick={addRow}
-        className="self-start rounded-sm border border-neutral-300 px-3 py-1.5 text-sm transition-colors hover:border-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:border-neutral-100 dark:hover:bg-neutral-900"
+        className="self-start rounded-md border border-neutral-300 px-3 py-1.5 text-sm transition-colors hover:border-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:border-neutral-100 dark:hover:bg-neutral-900"
       >
         + add medication
       </button>

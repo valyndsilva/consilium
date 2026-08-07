@@ -24,7 +24,7 @@ app.add_middleware(
     # Local dev only: the Next.js dev server on a different port. Phase 8's
     # deploy makes this the real Vercel origin, not a wildcard.
     allow_origins=["http://localhost:3000"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
 app.include_router(consults_router)

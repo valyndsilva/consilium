@@ -14,6 +14,7 @@ import asyncio
 import hashlib
 import json
 import os
+import random
 from pathlib import Path
 from typing import Any
 
@@ -34,11 +35,14 @@ _PRICING_PER_TOKEN = {
 }
 
 # Agents fan out or run back-to-back (advocates concurrently, eval harness
-# sequentially), so free-tier rate limits are routinely hit. 429 is
-# transient, so retry with backoff rather than letting the call fail
-# outright, same pattern as api/retrieval/search.py's embed_query.
+# sequentially), so free-tier rate limits are routinely hit. Retry with
+# backoff and jitter, plus a semaphore capping in-flight requests: without
+# it, concurrent advocates retry on the same fixed schedule and collide with
+# each other again on the retry attempt, not just the first one. Same
+# pattern as api/retrieval/search.py's embed_query.
 MAX_RATE_LIMIT_RETRIES = 3
 BACKOFF_SECONDS = [1.0, 2.0, 4.0]
+_CONCURRENT_REQUESTS = asyncio.Semaphore(2)
 
 
 class GroqCompletion:
@@ -72,7 +76,7 @@ async def complete_json(
         cached = json.loads(cache_file.read_text())
         return GroqCompletion(**cached, model=model)
 
-    async with httpx.AsyncClient(timeout=timeout) as client:
+    async with _CONCURRENT_REQUESTS, httpx.AsyncClient(timeout=timeout) as client:
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
             response = await client.post(
                 GROQ_CHAT_URL,
@@ -92,7 +96,7 @@ async def complete_json(
             if response.status_code != 429 or attempt == MAX_RATE_LIMIT_RETRIES:
                 break
             retry_after = response.headers.get("retry-after")
-            delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt]
+            delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt] + random.uniform(0, 0.5)
             await asyncio.sleep(delay)
     response.raise_for_status()
     body = response.json()

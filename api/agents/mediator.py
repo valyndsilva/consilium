@@ -4,6 +4,7 @@ Never decides whether a proposal is safe: the coverage floor is checked by
 the auditor after the mediator proposes, not by the mediator itself.
 """
 
+import re
 from datetime import UTC, datetime
 
 from api.agents.groq import STRONG_MODEL, complete_json
@@ -56,8 +57,37 @@ SYSTEM = (
     "condition without proposing a substitute. If a change contradicts a "
     "specialty's stated position, name that specialty in "
     "overrides_specialty; otherwise leave it null. Never invent a drug not "
-    "in the regimen."
+    "in the regimen. For a reduce action, from_value and to_value must each "
+    "be the numeric dose plus its unit only, nothing else, in the same unit "
+    "as the drug's current dose (for example '5mg', never '5mg once daily' "
+    "or a restated frequency). to_value must be a genuinely lower dose than "
+    "from_value: never propose reduce for a dose that is not actually "
+    "changing, propose monitor instead."
 )
+
+
+_DOSE_MAGNITUDE = re.compile(r"[\d.]+")
+
+
+def _normalize_reduce(drug: DrugEntry, to_value: str | None) -> tuple[str, str | None, str]:
+    """The mediator's to_value is freeform LLM text and cannot be trusted to
+    be dose-only or to represent a real change: prompting for that (see
+    SYSTEM) lowers the odds but does not guarantee it. Code decides here,
+    same principle as the auditor never trusting an LLM's own verdict.
+
+    Returns (from_value, to_value, action): from_value is always the
+    regimen's own recorded dose, never the model's restated version. If
+    to_value has no parseable dose lower than the original, this downgrades
+    to a monitor action rather than display a change that did not happen.
+    """
+    original = f"{drug.dose:g}{drug.unit}"
+    match = _DOSE_MAGNITUDE.search(to_value) if to_value else None
+    if match is None:
+        return original, None, "monitor"
+    new_magnitude = float(match.group(0))
+    if new_magnitude >= drug.dose:
+        return original, None, "monitor"
+    return original, f"{new_magnitude:g}{drug.unit}", "reduce"
 
 
 def _build_prompt(
@@ -97,6 +127,7 @@ async def propose_regimen(
     (None if the change overrides nothing) for the caller to build the
     trade-off ledger from, and this call's cost."""
     valid_drug_ids = {d.id for d in regimen}
+    drug_by_id = {d.id: d for d in regimen}
 
     result = await complete_json(
         system=SYSTEM,
@@ -117,13 +148,20 @@ async def propose_regimen(
         if row["drug_id"] not in valid_drug_ids:
             continue
         change_id = ChangeRef(f"{proposal_id}-change-{i + 1}")
+        action = row["action"]
+        from_value = row["from_value"]
+        to_value = row["to_value"]
+        if action == "reduce":
+            from_value, to_value, action = _normalize_reduce(
+                drug_by_id[row["drug_id"]], to_value
+            )
         changes.append(
             RegimenChange(
                 id=change_id,
                 drug_ref=DrugRef(row["drug_id"]),
-                action=row["action"],
-                from_=row["from_value"],
-                to=row["to_value"],
+                action=action,
+                from_=from_value,
+                to=to_value,
                 reason=row["reason"],
             )
         )

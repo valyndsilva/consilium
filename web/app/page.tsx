@@ -7,6 +7,7 @@ import { RegimenEntryTable } from "@/components/RegimenEntryTable";
 import { FIXTURE_PATIENTS } from "@/lib/fixture-patients";
 import { startConsult } from "@/lib/api";
 import type { DrugEntry, Patient } from "@/lib/types";
+import { CARD } from "@/lib/ui";
 
 function emptyPatient(): Patient {
   return {
@@ -49,9 +50,14 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             {/* copy */}
             <div>
-              <h1 className="text-5xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
-                consilium
-              </h1>
+              <div className="flex items-baseline justify-between">
+                <h1 className="text-5xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
+                  consilium
+                </h1>
+                <a href="/consults" className="text-xs text-neutral-500 underline dark:text-neutral-400">
+                  past consultations
+                </a>
+              </div>
               <p className="mt-3 max-w-xl text-xl font-medium leading-snug text-neutral-800 dark:text-neutral-200">
                 A drug prescribed to treat the side effect of another drug.{" "}
                 <span className="text-neutral-500 dark:text-neutral-400">
@@ -68,7 +74,7 @@ export default function Home() {
             </div>
 
             {/* proof: the signature regimen diff, in miniature */}
-            <div className="border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+            <div className={`${CARD} p-5`}>
               <p className="mb-3 text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                 example finding
               </p>
@@ -94,23 +100,23 @@ export default function Home() {
         </header>
 
         {/* mode toggle */}
-        <div className="inline-flex w-fit border border-neutral-300 text-sm dark:border-neutral-700">
+        <div className="inline-flex w-fit gap-1 rounded-lg border border-neutral-200 bg-white p-1 text-sm shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
           <button
             onClick={() => setMode("fixture")}
-            className={`px-4 py-2 transition-colors ${
+            className={`rounded-md px-4 py-2 transition-colors ${
               mode === "fixture"
                 ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
+                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             }`}
           >
             try a sample patient
           </button>
           <button
             onClick={() => setMode("custom")}
-            className={`border-l border-neutral-300 px-4 py-2 transition-colors dark:border-neutral-700 ${
+            className={`rounded-md px-4 py-2 transition-colors ${
               mode === "custom"
                 ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
+                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             }`}
           >
             enter your own regimen
@@ -131,10 +137,10 @@ export default function Home() {
                     key={f.id}
                     onClick={() => setFixtureId(f.id)}
                     aria-pressed={selected}
-                    className={`flex flex-col gap-1.5 border p-3.5 text-left transition-colors ${
+                    className={`flex flex-col gap-1.5 rounded-lg border bg-white p-4 text-left shadow-sm transition-all dark:bg-neutral-900 ${
                       selected
-                        ? "border-neutral-900 bg-white shadow-[inset_0_0_0_1px] shadow-neutral-900 dark:border-neutral-100 dark:bg-neutral-900 dark:shadow-neutral-100"
-                        : "border-neutral-300 bg-white/50 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950/50 dark:hover:border-neutral-600"
+                        ? "border-neutral-900 ring-1 ring-neutral-900 dark:border-neutral-100 dark:ring-neutral-100"
+                        : "border-neutral-200 hover:border-neutral-300 hover:shadow-md dark:border-neutral-800 dark:hover:border-neutral-700"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -165,18 +171,18 @@ export default function Home() {
               <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                 step 1 — patient
               </h2>
-              <div className="grid grid-cols-4 gap-3 border border-neutral-200 bg-white p-4 text-sm dark:border-neutral-800 dark:bg-neutral-900/50">
+              <div className={`grid grid-cols-4 gap-3 p-5 text-sm ${CARD}`}>
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">age</span>
                   <input type="number" value={patient.age}
                     onChange={(e) => setPatient({ ...patient, age: Number(e.target.value) })}
-                    className="border border-neutral-300 bg-transparent px-2 py-1 font-mono tabular-nums focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:focus:border-neutral-100" />
+                    className="rounded-md border border-neutral-300 bg-transparent px-2.5 py-1.5 font-mono tabular-nums outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100 dark:focus:ring-neutral-100" />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">sex</span>
                   <select value={patient.sex}
                     onChange={(e) => setPatient({ ...patient, sex: e.target.value as "male" | "female" })}
-                    className="appearance-none border border-neutral-300 bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23737373%22%3E%3Cpath%20d%3D%22M5.5%207.5l4.5%205%204.5-5z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[14px] bg-position-[right_0.5rem_center] bg-no-repeat px-2 py-1 pr-6 focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:focus:border-neutral-100">
+                    className="appearance-none rounded-md border border-neutral-300 bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%23737373%22%3E%3Cpath%20d%3D%22M5.5%207.5l4.5%205%204.5-5z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[14px] bg-position-[right_0.5rem_center] bg-no-repeat px-2.5 py-1.5 pr-6 outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100 dark:focus:ring-neutral-100">
                     <option value="female">female</option>
                     <option value="male">male</option>
                   </select>
@@ -185,7 +191,7 @@ export default function Home() {
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">weight (kg)</span>
                   <input type="number" value={patient.weight_kg}
                     onChange={(e) => setPatient({ ...patient, weight_kg: Number(e.target.value) })}
-                    className="border border-neutral-300 bg-transparent px-2 py-1 font-mono tabular-nums focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:focus:border-neutral-100" />
+                    className="rounded-md border border-neutral-300 bg-transparent px-2.5 py-1.5 font-mono tabular-nums outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100 dark:focus:ring-neutral-100" />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">eGFR</span>
@@ -196,7 +202,7 @@ export default function Home() {
                       egfr: e.target.value === "" ? null : Number(e.target.value),
                       egfr_measured_at: e.target.value === "" ? null : new Date().toISOString().slice(0, 10),
                     })}
-                    className="border border-neutral-300 bg-transparent px-2 py-1 font-mono tabular-nums placeholder:text-xs placeholder:font-sans focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:focus:border-neutral-100" />
+                    className="rounded-md border border-neutral-300 bg-transparent px-2.5 py-1.5 font-mono tabular-nums outline-none placeholder:text-xs placeholder:font-sans focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100 dark:focus:ring-neutral-100" />
                 </label>
               </div>
               <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -208,7 +214,7 @@ export default function Home() {
               <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                 step 2 — regimen
               </h2>
-              <div className="border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+              <div className={`${CARD} p-5`}>
                 <RegimenEntryTable regimen={regimen} onChange={setRegimen} />
               </div>
             </div>
@@ -221,7 +227,7 @@ export default function Home() {
             {mode === "fixture" ? "regimen" : "step 3 — review"}
           </h2>
           {activeRegimen.length === 0 ? (
-            <p className="border border-dashed border-neutral-300 px-4 py-6 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+            <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-6 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
               no medications entered yet
             </p>
           ) : (
@@ -234,7 +240,7 @@ export default function Home() {
           <button
             onClick={runConsultation}
             disabled={starting || activeRegimen.length === 0}
-            className="bg-neutral-900 px-6 py-2.5 text-sm font-medium text-neutral-50 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-neutral-100 dark:text-neutral-900"
+            className="rounded-md bg-neutral-900 px-6 py-2.5 text-sm font-medium text-neutral-50 shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-neutral-100 dark:text-neutral-900"
           >
             {starting ? "starting consultation…" : "run consultation"}
           </button>

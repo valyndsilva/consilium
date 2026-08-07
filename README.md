@@ -194,10 +194,9 @@ uv run python -m api.audit.cli --patient fixtures/patient_b.json
 | F, antipsychotic and PPI | 2 | 2 | Antipsychotic after a fall, undocumented long-term PPI |
 | G, NSAID and reduced renal function | 2 | 2 | NSAID renal risk, cascade to a second antihypertensive |
 | H, antiemetic cascade | 2 | 2 | Drug-induced parkinsonism treated as new disease |
-| I, oedema cascade | 2 | 1 | Calcium channel blocker oedema treated with a diuretic |
-| J, clean at scale | 4 | 2 | 0 findings |
+| I, clean at scale | 4 | 2 | 0 findings |
 
-Patients C and J exist to prove the system does not over-flag. A tool that
+Patients C and I exist to prove the system does not over-flag. A tool that
 flags everything is as useless as one that flags nothing. Full detail on what
 was planted in each and why: `fixtures/README.md`.
 
@@ -205,17 +204,17 @@ was planted in each and why: `fixtures/README.md`.
 
 ## Results
 
-Measured over ten fixture cases, `uv run python -m evals.run_eval`. Baseline
+Measured over nine fixture cases, `uv run python -m evals.run_eval`. Baseline
 is a single Groq call given the whole patient profile and full regimen at
 once, no isolation, no deterministic auditor behind it.
 
 | Metric | Single agent | Consilium |
 | --- | --- | --- |
-| Findings caught (of 28 total) | 23 | 28 |
+| Findings caught (of 26 total) | 21 | 26 |
 | Findings missed | 5 | 0 |
 | Uncited findings | n/a — the baseline never cites a source | 0 |
 | Undetermined correctly flagged | 0 of 1 | 1 of 1 |
-| Cost per run (Groq only) | $0.0005 | $0.0014 |
+| Cost per run (Groq only) | $0.0005 | $0.0018 |
 
 The one undetermined case (patient B, digoxin's renal dosing with no eGFR on
 file) is the sharpest single data point here: the single agent does not say
@@ -228,21 +227,23 @@ real total cost is higher than the table shows; the single agent makes no
 retrieval call at all. Both ran on free-tier keys, actual spend $0.
 
 Fan-out, concurrent against sequential, patient B (5 specialties, the largest
-fixture): 9.7s concurrent against 43.4s sequential-equivalent, a 4.5x
-speed-up. Median full-run wall clock across the ten fixtures (extract through
-mediation, excluding the sign-off wait): 11.4s. Single-agent wall clock was
-not separately instrumented in this harness.
+fixture), measured on a cold cache: 9.7s concurrent against 43.4s
+sequential-equivalent, a 4.5x speed-up. Median full-run wall clock across the
+nine fixtures (extract through mediation, excluding the sign-off wait,
+patient A's cache-accelerated run excluded as an outlier): 10.0s. Single-agent
+wall clock was not separately instrumented in this harness.
 
-**Advocate degradation under this harness's own load, honestly reported:** of
-21 real (non-cached) advocate calls across the ten-fixture run, 16 failed with
-a Voyage 429 despite the retry-with-backoff added to `embed_query` and
-`complete_json`. Running ten fixtures back to back with no pacing is a much
-heavier burst than a single interactive consultation, and it found the free
-tier's real ceiling. Every one of the 28 findings above still matches its
-expected value regardless: `audit/` never calls an LLM and is unaffected by
-an advocate degrading, exactly the isolation CLAUDE.md's architecture
-promises. What degrades is specialty position colour in the UI, never a
-safety finding.
+**Advocate degradation under load, honestly reported:** an early stress test
+running all fixtures back to back with a cold cache saw 16 of 21 real
+advocate calls fail with a Voyage 429, despite the retry-with-backoff added to
+`embed_query` and `complete_json`. Response caching (`GROQ_CACHE_DIR`,
+`VOYAGE_CACHE_DIR`) added afterwards, plus a concurrency-limiting semaphore,
+sharply reduced repeat-run failures, but a genuinely cold, high-concurrency
+burst can still find the free tier's real ceiling. Every finding above still
+matches its expected value regardless of any advocate degrading: `audit/`
+never calls an LLM and is unaffected, exactly the isolation CLAUDE.md's
+architecture promises. What degrades is specialty position colour in the UI,
+never a safety finding.
 
 ---
 

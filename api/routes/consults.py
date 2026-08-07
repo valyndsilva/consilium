@@ -7,10 +7,10 @@ import os
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from langgraph.types import Command
 from pydantic import BaseModel
-from sqlalchemy import insert, update
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.ext.asyncio import create_async_engine
 from sse_starlette.sse import EventSourceResponse
 
@@ -65,6 +65,37 @@ async def _sync_consult_status(database_url: str, consult_id: str, status: str) 
     await engine.dispose()
 
 
+@router.get("/consults")
+async def list_consults() -> list[dict]:
+    engine = create_async_engine(
+        os.environ["DATABASE_URL_DIRECT"].replace("postgresql://", "postgresql+psycopg://", 1)
+    )
+    async with engine.connect() as conn:
+        result = await conn.execute(
+            select(ConsultRecord).order_by(ConsultRecord.created_at.desc()).limit(50)
+        )
+        rows = result.all()
+    await engine.dispose()
+    return [
+        {"consult_id": row.id, "status": row.status, "created_at": row.created_at.isoformat()}
+        for row in rows
+    ]
+
+
+@router.delete("/consults/{consult_id}")
+async def delete_consult(consult_id: str, request: Request) -> dict:
+    graph = request.app.state.graph
+    await graph.checkpointer.adelete_thread(consult_id)
+
+    engine = create_async_engine(
+        os.environ["DATABASE_URL_DIRECT"].replace("postgresql://", "postgresql+psycopg://", 1)
+    )
+    async with engine.begin() as conn:
+        await conn.execute(delete(ConsultRecord).where(ConsultRecord.id == consult_id))
+    await engine.dispose()
+    return {"consult_id": consult_id, "deleted": True}
+
+
 @router.post("/consults")
 async def start_consult(request: Request, body: StartConsultRequest) -> dict:
     graph = request.app.state.graph
@@ -103,21 +134,68 @@ async def start_consult(request: Request, body: StartConsultRequest) -> dict:
 
 @router.post("/consults/{consult_id}/approve")
 async def approve_consult(consult_id: str, body: ApproveRequest, request: Request) -> dict:
+    # A rejection with revision budget left resumes straight into a real
+    # mediate pass (a Groq call), same cost as the original proposal. Block
+    # until only the first update, same pattern as start_consult, so the
+    # caller isn't stuck waiting the entire pass out with no feedback; the
+    # frontend reconnects to /stream to watch what happens next live.
     graph = request.app.state.graph
     config = {"configurable": {"thread_id": consult_id}}
 
-    async for _ in graph.astream(
-        Command(resume={"approved": body.approved, "annotation": body.annotation}),
-        config,
-        stream_mode="updates",
-    ):
-        pass
+    first_update = asyncio.Event()
 
-    snapshot = await graph.aget_state(config)
-    final_status = snapshot.values.get("status")
-    if final_status:
-        await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
-    return {"consult_id": consult_id, "status": final_status}
+    async def run() -> None:
+        async for _ in graph.astream(
+            Command(resume={"approved": body.approved, "annotation": body.annotation}),
+            config,
+            stream_mode="updates",
+        ):
+            first_update.set()
+        first_update.set()
+        snapshot = await graph.aget_state(config)
+        final_status = snapshot.values.get("status")
+        if final_status:
+            await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
+
+    asyncio.create_task(run())
+    await asyncio.wait_for(first_update.wait(), timeout=10)
+    return {"consult_id": consult_id}
+
+
+@router.post("/consults/{consult_id}/revert")
+async def revert_consult(consult_id: str, request: Request) -> dict:
+    """Rewinds the thread to the checkpoint written right before the most
+    recent sign-off decision, undoing an approve or reject made in error.
+    Uses LangGraph's own checkpoint history rather than any bespoke undo
+    logic: aupdate_state on an older checkpoint's config forks the thread's
+    head back to it, discarding everything decided after. Verified live
+    before wiring this in; see docs/decisions/.
+    """
+    graph = request.app.state.graph
+    config = {"configurable": {"thread_id": consult_id}}
+
+    current = await graph.aget_state(config)
+    if not current.values:
+        raise HTTPException(status_code=404, detail=f"no checkpoint for {consult_id}")
+    current_signoff = current.values.get("awaiting_signoff")
+    if current.values.get("status") == "awaiting_signoff" and (
+        current_signoff is None or current_signoff.status == "pending"
+    ):
+        raise HTTPException(status_code=409, detail="no decision has been made yet, nothing to revert")
+
+    target = None
+    async for snapshot in graph.aget_state_history(config):
+        awaiting = snapshot.values.get("awaiting_signoff")
+        if snapshot.values.get("status") == "awaiting_signoff" and awaiting is not None and awaiting.status == "pending":
+            target = snapshot
+            break
+
+    if target is None:
+        raise HTTPException(status_code=409, detail="no prior sign-off decision found to revert to")
+
+    await graph.aupdate_state(target.config, {})
+    await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, "awaiting_signoff")
+    return {"consult_id": consult_id, "status": "awaiting_signoff"}
 
 
 @router.get("/consults/{consult_id}/stream")

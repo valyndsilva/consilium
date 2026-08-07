@@ -1,4 +1,5 @@
 import type { TradeOff } from "@/lib/types";
+import { CARD } from "@/lib/ui";
 
 export function Ledger({ ledger }: { ledger: TradeOff[] }) {
   if (ledger.length === 0) {
@@ -11,9 +12,9 @@ export function Ledger({ ledger }: { ledger: TradeOff[] }) {
       </h3>
       <ul className="flex flex-col gap-2">
         {ledger.map((entry) => (
-          <li key={entry.change_ref} className="border-l-2 border-neutral-300 pl-2 text-sm dark:border-neutral-700">
+          <li key={entry.change_ref} className={`${CARD} p-3 text-sm`}>
             <p>{entry.rationale}</p>
-            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
               overrides {entry.overrides.join(", ")}
             </p>
           </li>

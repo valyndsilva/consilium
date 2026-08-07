@@ -158,7 +158,7 @@ against their own entered regimen, not only the three fixtures.
 
 ## Phase 6: measurement
 
-- Eval harness over the three fixture patients plus seven more
+- Eval harness over the three fixture patients plus six more
 - Hard assertions: no coverage floor violation, every finding cited, no
   hallucinated drug names
 - Single-agent baseline: one agent given the whole profile. Compare findings

@@ -16,6 +16,7 @@ import asyncio
 import hashlib
 import json
 import os
+import random
 from pathlib import Path
 
 import httpx
@@ -29,12 +30,16 @@ MODEL_NAME = "voyage-4-lite"
 
 # Advocates fan out concurrently (api/graph/nodes/advocates.py), so a regimen
 # with several specialties fires that many embedding calls at once and
-# routinely trips Voyage's free-tier rate limit. 429 is transient, so retry
-# with backoff instead of letting one advocate degrade for a limit that
-# clears within seconds. Bounded to stay well inside the advocate's 20s
-# per-agent timeout.
+# routinely trips Voyage's free-tier rate limit. Retry-with-backoff alone
+# was not enough: every concurrent advocate follows the same fixed backoff
+# schedule, so they retry in lockstep and collide with each other again on
+# the retry attempt, not just the first one. A semaphore caps how many
+# requests are in flight at once, addressing the burst at its source; jitter
+# on the backoff stops the survivors from retrying in lockstep either.
+# Bounded to stay well inside the advocate's 20s per-agent timeout.
 MAX_RATE_LIMIT_RETRIES = 3
 BACKOFF_SECONDS = [1.0, 2.0, 4.0]
+_CONCURRENT_REQUESTS = asyncio.Semaphore(2)
 
 
 def _cache_path(cache_dir: str, query: str) -> Path:
@@ -48,7 +53,7 @@ async def embed_query(query: str, api_key: str) -> list[float]:
     if cache_file is not None and cache_file.exists():
         return list(json.loads(cache_file.read_text()))
 
-    async with httpx.AsyncClient() as client:
+    async with _CONCURRENT_REQUESTS, httpx.AsyncClient() as client:
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
             response = await client.post(
                 VOYAGE_EMBEDDINGS_URL,
@@ -59,7 +64,7 @@ async def embed_query(query: str, api_key: str) -> list[float]:
             if response.status_code != 429 or attempt == MAX_RATE_LIMIT_RETRIES:
                 break
             retry_after = response.headers.get("retry-after")
-            delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt]
+            delay = float(retry_after) if retry_after else BACKOFF_SECONDS[attempt] + random.uniform(0, 0.5)
             await asyncio.sleep(delay)
     response.raise_for_status()
     embedding = response.json()["data"][0]["embedding"]

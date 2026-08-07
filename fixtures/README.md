@@ -1,16 +1,16 @@
 # Fixture patients
 
-Ten synthetic patients, built entirely from the 30-substance palette in
+Nine synthetic patients, built entirely from the 30-substance palette in
 `data/substances.py`. No new reference data was added for these: every
 finding below traces to a dataset already in `data/`. Patients A, B and C were
-built in phase 3 for the demo UI; D through J were added in phase 6
+built in phase 3 for the demo UI; D, E, F, G, H and I were added in phase 6
 specifically to exercise auditor paths A/B/C don't reach — a real
 renal-dosing fail (not just undetermined), START, duplicate benzodiazepines,
-the antipsychotic and PPI STOPP criteria, all three cascade pairs not already
-covered, and a larger zero-finding clean case.
+the antipsychotic and PPI STOPP criteria, two of the four cascade pairs not
+already covered, and a larger zero-finding clean case.
 
 Run any of them: `uv run python -c "from api.audit.run import run_audit; from fixtures.patient_a import patient_a; print(run_audit(*patient_a()))"`
-(swap `patient_a` for any of `patient_b` through `patient_j`).
+(swap `patient_a` for any of `patient_b` through `patient_i`).
 
 ---
 
@@ -183,25 +183,7 @@ fall 19 days before the reference date.
 
 ---
 
-## Patient I — calcium channel blocker oedema treated with a diuretic
-
-2 drugs, 1 specialty (cardiology), 82-year-old female, eGFR 72.
-
-**2 findings:**
-
-1. **STOPP-B, moderate** — furosemide, `indication_ref` left `None`, no heart
-   failure diagnosis on file.
-2. **Cascade, moderate** — furosemide (started 2022) added after amlodipine
-   (started 2018): the same "ankle swelling, never reviewed" pattern as
-   patient A's STOPP-B finding, but here it's also caught as a cascade,
-   because the trigger and cascade drug are the calcium channel
-   blocker/diuretic pair in `data/cascade_pairs.py`. Two checks, two angles,
-   same underlying prescribing error — not a bug, same as patient B's
-   interaction/cascade overlap.
-
----
-
-## Patient J — clean, at scale
+## Patient I — clean, at scale
 
 4 drugs, 2 specialties (cardiology, endocrinology), 68-year-old male, eGFR 85,
 no events.

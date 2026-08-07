@@ -21,7 +21,7 @@ export async function approveConsult(
   consultId: string,
   approved: boolean,
   annotation: string | null,
-): Promise<{ consult_id: string; status: string }> {
+): Promise<{ consult_id: string }> {
   const response = await fetch(`${API_BASE}/consults/${consultId}/approve`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -31,6 +31,34 @@ export async function approveConsult(
     throw new Error(`failed to approve consult: ${response.status}`);
   }
   return response.json();
+}
+
+export async function revertConsult(consultId: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/consults/${consultId}/revert`, { method: "POST" });
+  if (!response.ok) {
+    throw new Error(`failed to revert consult: ${response.status}`);
+  }
+}
+
+export interface ConsultSummary {
+  consult_id: string;
+  status: string;
+  created_at: string;
+}
+
+export async function listConsults(): Promise<ConsultSummary[]> {
+  const response = await fetch(`${API_BASE}/consults`);
+  if (!response.ok) {
+    throw new Error(`failed to list consults: ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function deleteConsult(consultId: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/consults/${consultId}`, { method: "DELETE" });
+  if (!response.ok) {
+    throw new Error(`failed to delete consult: ${response.status}`);
+  }
 }
 
 export async function fetchConsultSnapshot(consultId: string): Promise<ConsultState | null> {

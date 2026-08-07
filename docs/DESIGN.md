@@ -30,17 +30,27 @@ central claim.
 ## Visual direction
 
 Ground the design in the drug chart, not in healthcare marketing. Avoid the
-entire genre: no soft blue gradients, no stethoscope imagery, no rounded friendly
-cards, no reassuring stock photography. Also avoid the current generated-design
-defaults: cream background with a serif display and a terracotta accent, or
-near-black with one acid accent. Neither is a choice, both are habits.
+entire genre: no soft blue gradients, no stethoscope imagery, no reassuring
+stock photography. Also avoid the current generated-design defaults: cream
+background with a serif display and a terracotta accent, or near-black with
+one acid accent. Neither is a choice, both are habits.
+
+Revised for phase 6+: a modern clinical dashboard rather than a flat editorial
+page, closer in register to Linear or Stripe's own dashboards than to the
+original hairline-only treatment. The underlying discipline is unchanged, only
+its expression: still no chat box, still every finding cited, still
+undetermined given equal weight. What changed is that structure is now carried
+by cards with real elevation and rounded corners instead of hairline rules
+alone, and severity is a legible badge, not only a left-border tint.
 
 **Palette.** A cool near-white clinical surface, one deep near-black ink for
-text, and colour reserved almost entirely for severity. Three severity tints
-only: high, moderate, undetermined. Specialty identity gets four to six muted,
-clearly distinguishable tints used consistently everywhere, so a colour always
-means the same specialty. If a colour is not encoding severity or a specialty,
-it should not be on the screen.
+text, and colour reserved almost entirely for severity and specialty identity.
+Three severity tints only: high, moderate, undetermined, each with a matching
+soft-tint badge background so severity reads at a glance, not only from
+position in a grouped list. Specialty identity gets four to six muted, clearly
+distinguishable tints used consistently everywhere, so a colour always means
+the same specialty. If a colour is not encoding severity or a specialty, it
+should not be on the screen.
 
 **Typography.** This carries the whole design. Two faces plus a rule.
 
@@ -51,11 +61,13 @@ tabular, always right-aligned in tables so decimals stack. Real drug charts
 align doses because misreading a dose is dangerous, and honouring that is a
 choice grounded in the subject rather than a style preference.
 
-Set a tight type scale. Interface text small and dense. Findings and doses
-readable at a glance.
+Set a clear type scale with real hierarchy between a section heading, a card
+title and interface text, not just a single small dense size throughout.
+Findings and doses stay readable at a glance.
 
-**Structure.** Hairline rules, no card shadows, no rounded corners above 4px.
-Density where the regimen lives, generous air around the decisions.
+**Structure.** Cards with a soft shadow and rounded corners (8 to 10px) replace
+hairline-only sectioning. Density where the regimen lives, generous air around
+the decisions, generous internal card padding so nothing reads as cramped.
 
 **Signature element.** The regimen diff. A before and after medication chart,
 aligned in tabular monospace, with removals struck through, dose changes shown
