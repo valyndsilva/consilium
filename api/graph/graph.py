@@ -2,15 +2,13 @@
 
 extract -> map_indications -> advocates -> review -> mediate
   -> [escalated: report] or [awaiting_signoff: signoff]
-signoff -> [approved or budget exhausted: report] or [rejected, budget left: mediate]
-  -> done
+signoff -> report -> done
 
 An escalated mediation (coverage floor still failing after two passes)
-skips the sign-off interrupt entirely: there is nothing to sign off on.
-A clinician rejection with revision budget left loops back to mediate
-instead of ending the run, same as an automatic coverage-floor retry; see
-signoff.py and mediate.py. report no-ops for an escalated run either way, so
-every path converges there before done.
+skips the sign-off interrupt entirely: there is nothing to sign off on. A
+clinician's sign-off decision is terminal either way, approved or rejected;
+see signoff.py. report no-ops for an escalated run either way, so every path
+converges there before done.
 """
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -32,12 +30,6 @@ def _route_after_mediate(state: ConsultState) -> str:
     return "report" if state.status == "escalated" else "signoff"
 
 
-def _route_after_signoff(state: ConsultState) -> str:
-    if state.status != "escalated" and state.revision_feedback is not None:
-        return "mediate"
-    return "report"
-
-
 def build_graph(checkpointer: AsyncPostgresSaver) -> CompiledStateGraph:
     builder = StateGraph(ConsultState)
     builder.add_node("extract", extract)
@@ -54,7 +46,7 @@ def build_graph(checkpointer: AsyncPostgresSaver) -> CompiledStateGraph:
     builder.add_edge("advocates", "review")
     builder.add_edge("review", "mediate")
     builder.add_conditional_edges("mediate", _route_after_mediate, ["report", "signoff"])
-    builder.add_conditional_edges("signoff", _route_after_signoff, ["report", "mediate"])
+    builder.add_edge("signoff", "report")
     builder.add_edge("report", "done")
     builder.add_edge("done", END)
     return builder.compile(checkpointer=checkpointer)

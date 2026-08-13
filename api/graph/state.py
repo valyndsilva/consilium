@@ -192,11 +192,6 @@ class ConsultState(BaseModel):
     )
 
     revision_count: int = 0
-    # Set by signoff on a clinician rejection that still has revision budget
-    # left; read by mediate as the next pass's starting feedback, then
-    # cleared. None means no revision is pending: either nothing has been
-    # rejected yet, or the last mediate pass already consumed the feedback.
-    revision_feedback: str | None = None
     cost_ledger: Annotated[list[CostEntry], operator.add] = Field(default_factory=list)
     cost_ceiling: float
     timing: Annotated[list[TimingEntry], operator.add] = Field(default_factory=list)

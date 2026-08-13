@@ -2,12 +2,11 @@
 calling the auditor's own check function, never decided by the mediator
 itself: CLAUDE.md is explicit that the floor is enforced by the auditor.
 
-Capped at two passes total, a single shared budget: a proposal that still
-fails the coverage floor on the second attempt escalates rather than
-iterating further, and the same budget is spent by a clinician rejecting a
-proposal (see signoff.py), which re-enters this node with revision_feedback
-set. Either way, mediate has been asked to try again at most twice before
-the run must escalate rather than loop indefinitely.
+Capped at two passes total: a proposal that still fails the coverage floor
+on the second attempt escalates rather than iterating further. This budget
+is purely internal, spent only by the coverage floor retrying within a
+single mediate() invocation; a clinician's sign-off decision is terminal
+and never re-enters this node (see signoff.py).
 """
 
 import os
@@ -54,13 +53,8 @@ async def mediate(state: ConsultState) -> dict:
     started_at = datetime.now(UTC)
     api_key = os.environ["GROQ_API_KEY"]
 
-    previous_failure: str | None = state.revision_feedback
-    # A clinician rejection that lands here is itself one spent revision,
-    # on top of whatever coverage-floor-triggered retries this invocation's
-    # own loop below spends (counted via `attempt`). Without this, a second
-    # mediate() invocation would start its local attempt counter back at 0
-    # and undercount the total passes used across the whole consult.
-    revision_count = state.revision_count + (1 if state.revision_feedback else 0)
+    previous_failure: str | None = None
+    revision_count = state.revision_count
     costs: list[CostEntry] = []
 
     remaining_passes = MAX_REVISION_PASSES - revision_count
@@ -69,7 +63,6 @@ async def mediate(state: ConsultState) -> dict:
         return {
             "status": "escalated",
             "revision_count": revision_count,
-            "revision_feedback": None,
             "timing": [TimingEntry(
                 node="mediate", started_at=started_at, ended_at=ended_at,
                 duration_ms=(ended_at - started_at).total_seconds() * 1000,
@@ -84,7 +77,6 @@ async def mediate(state: ConsultState) -> dict:
                 "status": "escalated",
                 "cost_ledger": costs,
                 "revision_count": revision_count + attempt,
-                "revision_feedback": None,
                 "timing": [TimingEntry(
                     node="mediate", started_at=started_at, ended_at=ended_at,
                     duration_ms=(ended_at - started_at).total_seconds() * 1000,
@@ -112,7 +104,6 @@ async def mediate(state: ConsultState) -> dict:
                 "proposals": [proposal],
                 "ledger": _build_ledger(proposal.changes, overrides),
                 "revision_count": revision_count + attempt,
-                "revision_feedback": None,
                 "cost_ledger": costs,
                 "timing": [TimingEntry(
                     node="mediate", started_at=started_at, ended_at=ended_at,
@@ -127,7 +118,6 @@ async def mediate(state: ConsultState) -> dict:
         "status": "escalated",
         "proposals": [proposal],
         "revision_count": revision_count + remaining_passes,
-        "revision_feedback": None,
         "cost_ledger": costs,
         "timing": [TimingEntry(
             node="mediate", started_at=started_at, ended_at=ended_at,
