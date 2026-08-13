@@ -170,8 +170,9 @@ against their own entered regimen, not only the three fixtures.
 
 ## Phase 7: observability and MCP
 
+- First-party trace view: per-node latency, tokens, cost, retries, revision
+  diff. Built as part of the phase 5 frontend: `/consult/[id]/trace`.
 - LangSmith tracing through every node
-- First-party trace view: per-node latency, tokens, cost, retries, revision diff
 - Clinical reference lookups exposed as an MCP server, consumed by the agents
   through it. Both sides of the protocol, which few portfolio projects have.
 
@@ -192,11 +193,11 @@ apologising for it.
   anyway. The button states that the first run wakes the service.
 - Supabase Postgres, free tier. Check the inactivity pause policy and add a
   keep-alive ping if needed.
-- Live runs rate limited by IP, capped at three specialties and one revision pass
+- Live runs rate limited by IP, capped at three specialties and one revision
+  pass. Built: `api/rate_limit.py`, `MAX_LIVE_SPECIALTIES`,
+  `MAX_LIVE_REVISION_PASSES`.
 - Keep egress off the backend. Static assets serve from Vercel.
 - README GIF: fan-out, findings raised, regimen diff, sign-off gate
-- README documents the ECS Fargate path as an alternative, with the costed reason
-  it was not used. That reasoning is a cost-awareness signal worth stating.
 
 ---
 

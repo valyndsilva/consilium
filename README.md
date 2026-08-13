@@ -156,7 +156,6 @@ evaluate renal dosing, no eGFR recorded" rather than an assumed value.
 | Task queue | LangGraph's checkpointer already provides durable execution |
 | Redis | Nothing needs a cache Postgres cannot hold |
 | LangChain beyond LangGraph | Agents are prompt plus parse in plain Python |
-| ECS Fargate | Around $50 per month in fixed ALB and NAT gateway overhead before compute. Container stays portable and the path is documented in `docs/deploy-aws.md` |
 
 ---
 
@@ -177,8 +176,58 @@ cd web && npm install && npm run dev
 Run the auditor alone against a fixture, no model calls and no cost:
 
 ```bash
-uv run python -m api.audit.cli --patient fixtures/patient_b.json
+uv run python -c "from api.audit.run import run_audit; from fixtures.patient_b import patient_b; print(run_audit(*patient_b()))"
 ```
+
+---
+
+## Deploy
+
+Three separate pieces, each hosted where it fits: Supabase for the database,
+Render for the FastAPI backend, Vercel for the Next.js frontend. None of them
+run each other; the backend connects to Supabase over the network exactly
+the same way whether it's running on a laptop or on Render.
+
+**Database (Supabase).** Create a project, enable the `vector` extension
+(Database → Extensions), leave the Data API disabled — nothing here ever
+uses `supabase-js` or the auto-generated REST API, every access path goes
+through FastAPI. Two connection strings from Project Settings → Database:
+the direct connection for `DATABASE_URL_DIRECT` (Alembic), the transaction
+pooler for `DATABASE_URL_POOLED` (the app and the checkpointer). If Alembic
+can't resolve the direct host, that's Supabase's direct connection being
+IPv6-only by default; use the session pooler connection string instead, or
+enable the paid IPv4 add-on.
+
+```bash
+uv run alembic upgrade head
+uv run python -m api.retrieval.embeddings   # populate guideline_embeddings; local Postgres data does not carry over
+```
+
+**Backend (Render).** Build from the repository's `Dockerfile`. Environment
+variables: `GROQ_API_KEY`, `VOYAGE_AI_API_KEY`, `DATABASE_URL_POOLED`,
+`DATABASE_URL_DIRECT` (only needed if migrations run from the deployed
+instance rather than locally). For the free tier specifically, also set:
+
+| Variable | Purpose |
+| --- | --- |
+| `RATE_LIMIT_PER_HOUR` | Per-IP cap on `POST /consults`. Unset locally and in the eval harness; set here so an unauthenticated visitor can't run the free-tier Groq/Voyage keys dry |
+| `MAX_LIVE_SPECIALTIES` | Caps how many advocates fan out per run, e.g. `3`. Never affects the deterministic auditor, which always runs the full regimen regardless |
+| `MAX_LIVE_REVISION_PASSES` | Overrides the mediator's revision budget, e.g. `1` in place of the local default of `2` |
+
+Render's free tier sleeps after inactivity; the first request after a sleep
+takes 30 to 50 seconds to wake. This is acceptable specifically because only
+a live consultation run touches the backend at all — see below.
+
+**Frontend (Vercel).** Set `NEXT_PUBLIC_API_BASE` to the Render URL. Every
+page — including the landing page's fixture picker — only calls the backend
+once a visitor clicks "run consultation", so a cold Render instance only
+ever surfaces as a 30 to 50 second wait on that specific action, not on
+first page load. A pre-computed static result on the landing page, so a
+first-time visitor sees a finished regimen diff without waiting on anything,
+is a documented but not yet built improvement on this.
+
+Once the Render URL is known, `api/main.py`'s CORS `allow_origins` needs the
+real Vercel origin added alongside the local dev one.
 
 ---
 

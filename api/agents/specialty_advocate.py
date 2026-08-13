@@ -4,8 +4,6 @@ conditions those drugs plausibly treat, never the full patient profile and
 never another advocate's reasoning.
 """
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-
 from api.agents.groq import FAST_MODEL, complete_json
 from api.graph.state import (
     AdvocatePosition,
@@ -16,7 +14,7 @@ from api.graph.state import (
     Patient,
     SpecialtyId,
 )
-from api.retrieval.search import search_guidelines
+from api.mcp.client import lookup_guidelines
 
 SCHEMA = {
     "type": "object",
@@ -64,21 +62,14 @@ async def specialty_advocate(
     regimen: list[DrugEntry],
     indication_mappings: list[IndicationMapping],
     groq_api_key: str,
-    voyage_api_key: str,
-    database_url: str,
 ) -> tuple[AdvocatePosition, CostEntry]:
     own_drugs, context = _isolated_context(specialty, regimen, indication_mappings, patient.age)
 
-    engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
-    async with AsyncSession(engine) as session:
-        excerpts = await search_guidelines(
-            query=", ".join(d.substance for d in own_drugs),
-            specialty=specialty,
-            api_key=voyage_api_key,
-            session=session,
-            top_k=3,
-        )
-    await engine.dispose()
+    excerpts = await lookup_guidelines(
+        query=", ".join(d.substance for d in own_drugs),
+        specialty=specialty,
+        top_k=3,
+    )
 
     guideline_text = "\n".join(f"- {e.text} ({e.source_citation})" for e in excerpts)
     user = f"{context}\n\nRelevant guideline excerpts:\n{guideline_text}"

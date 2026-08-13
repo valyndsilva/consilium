@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from langsmith import traceable
 
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -61,6 +62,7 @@ def _cache_path(cache_dir: str, system: str, user: str, schema_name: str, model:
     return Path(cache_dir) / f"{key}.json"
 
 
+@traceable(run_type="llm", name="groq.complete_json")
 async def complete_json(
     system: str,
     user: str,

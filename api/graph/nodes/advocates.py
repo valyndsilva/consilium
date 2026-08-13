@@ -31,8 +31,6 @@ async def _run_one(
     specialty: str,
     state: ConsultState,
     groq_key: str,
-    voyage_key: str,
-    db_url: str,
 ) -> tuple[str, AdvocatePosition | None, CostEntry | None, TimingEntry]:
     started_at = datetime.now(UTC)
     position: AdvocatePosition | None = None
@@ -41,7 +39,7 @@ async def _run_one(
         position, cost = await asyncio.wait_for(
             specialty_advocate(
                 SpecialtyId(specialty), state.patient, state.regimen,
-                state.indication_mappings, groq_key, voyage_key, db_url,
+                state.indication_mappings, groq_key,
             ),
             timeout=ADVOCATE_TIMEOUT_SECONDS,
         )
@@ -57,9 +55,12 @@ async def _run_one(
 
 async def advocates(state: ConsultState) -> dict:
     specialties = sorted({d.prescriber_specialty for d in state.regimen})
+    # Unset on local dev and the eval harness; set on the live public deploy
+    # to bound per-run Groq/Voyage spend from an unauthenticated visitor.
+    max_specialties = os.environ.get("MAX_LIVE_SPECIALTIES")
+    if max_specialties:
+        specialties = specialties[: int(max_specialties)]
     groq_key = os.environ["GROQ_API_KEY"]
-    voyage_key = os.environ["VOYAGE_AI_API_KEY"]
-    db_url = os.environ["DATABASE_URL_DIRECT"]
 
     spent = sum(entry.cost_usd for entry in state.cost_ledger)
     if spent >= state.cost_ceiling:
@@ -68,7 +69,7 @@ async def advocates(state: ConsultState) -> dict:
 
     fanout_started = datetime.now(UTC)
     results = await asyncio.gather(
-        *[_run_one(sp, state, groq_key, voyage_key, db_url) for sp in specialties]
+        *[_run_one(sp, state, groq_key) for sp in specialties]
     )
     fanout_ended = datetime.now(UTC)
 

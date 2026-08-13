@@ -123,9 +123,7 @@ evidence, source citation and a human-readable message. Never a bare string.
   anticholinergic burden scale. Snapshotted once into `data/`, committed, never
   fetched at runtime.
 - Deploy: Vercel for the frontend, Render for the FastAPI service, Supabase for
-  Postgres. Free tiers throughout. The container must stay portable, with the
-  ECS Fargate path documented in the README but not deployed, because its fixed
-  networking overhead is not justifiable for a demo.
+  Postgres. Free tiers throughout.
 
 ---
 
