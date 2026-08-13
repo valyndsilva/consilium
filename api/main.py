@@ -8,12 +8,20 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.db.checkpointer import open_checkpointer
 from api.graph.graph import build_graph
+from api.mcp.server import mcp_server
 from api.routes.consults import router as consults_router
+
+mcp_app = mcp_server.streamable_http_app(streamable_http_path="/")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    async with open_checkpointer() as checkpointer:
+    # The MCP session manager needs its own startup, run inside this app's
+    # lifespan since mounting alone doesn't trigger a sub-app's lifespan.
+    async with (
+        mcp_app.router.lifespan_context(mcp_app),
+        open_checkpointer() as checkpointer,
+    ):
         app.state.graph = build_graph(checkpointer)
         yield
 
@@ -28,6 +36,7 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(consults_router)
+app.mount("/mcp", mcp_app)
 
 
 @app.get("/health")
