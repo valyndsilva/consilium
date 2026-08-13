@@ -25,7 +25,11 @@ from api.graph.state import (
     TradeOff,
 )
 
-MAX_REVISION_PASSES = 2
+# Unset on local dev and the eval harness (default 2, matches PLAN.md's
+# phase 5 spec); set MAX_LIVE_REVISION_PASSES on the live public deploy to
+# bound per-run Groq spend from an unauthenticated visitor (PLAN.md's phase
+# 8 spec: capped at one revision pass there).
+MAX_REVISION_PASSES = int(os.environ.get("MAX_LIVE_REVISION_PASSES", "2"))
 
 
 def _apply_changes(regimen: list[DrugEntry], changes: list) -> list[DrugEntry]:

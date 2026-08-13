@@ -7,7 +7,7 @@ import os
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from langgraph.types import Command
 from pydantic import BaseModel
 from sqlalchemy import delete, insert, select, update
@@ -16,6 +16,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from api.db.models import ConsultRecord
 from api.graph.state import ConsultId, ConsultState, DrugEntry, Patient
+from api.rate_limit import check_rate_limit
 
 router = APIRouter()
 
@@ -96,7 +97,7 @@ async def delete_consult(consult_id: str, request: Request) -> dict:
     return {"consult_id": consult_id, "deleted": True}
 
 
-@router.post("/consults")
+@router.post("/consults", dependencies=[Depends(check_rate_limit)])
 async def start_consult(request: Request, body: StartConsultRequest) -> dict:
     graph = request.app.state.graph
     consult_id = ConsultId(f"consult-{uuid.uuid4().hex[:8]}")
