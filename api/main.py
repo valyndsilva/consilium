@@ -29,9 +29,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Consilium", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    # Local dev only: the Next.js dev server on a different port. Phase 8's
-    # deploy makes this the real Vercel origin, not a wildcard.
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "https://consilium-alpha.vercel.app",
+        "https://consilium.valynsilva.com",
+    ],
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
