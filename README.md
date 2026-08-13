@@ -372,12 +372,14 @@ api/
   agents/        prompt plus parse, one per type
   audit/         the seven checks, zero LLM calls
   retrieval/     guideline corpus and search
+  mcp/           guideline retrieval exposed as an MCP server
   db/            models, migrations, checkpointer
+  rate_limit.py  per-IP cap on the live deploy
 data/            snapshotted clinical reference data
 fixtures/        synthetic patients
 evals/           cases and expected findings
 web/             Next.js
-docs/            plan, design, decisions
+docs/            design, decisions
 ```
 
 `audit/` may not import from `agents/`. That directional constraint is the spine

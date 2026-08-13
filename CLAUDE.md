@@ -118,6 +118,10 @@ evidence, source citation and a human-readable message. Never a bare string.
   will fail intermittently.
 - LLM: Groq for the advocate fan-out. A stronger model for indication mapping,
   mediation and the report.
+- Observability: LangSmith tracing through every node, plus a first-party
+  trace view (`/consult/[id]/trace`) for per-node latency, tokens and cost.
+- Guideline retrieval is also exposed as an MCP server (`api/mcp/`), called
+  in-process by advocates and reachable externally at `/mcp`.
 - Frontend: Next.js App Router, TypeScript, Tailwind, server components by default
 - Clinical data: openFDA, published STOPP/START criteria, published
   anticholinergic burden scale. Snapshotted once into `data/`, committed, never
@@ -169,10 +173,13 @@ matter.
 **Plan before code.** For any task touching more than one file, state the plan,
 list the files, and wait for confirmation.
 
-**One phase at a time.** `PLAN.md` defines phases with acceptance criteria. Do
-not start phase N+1 until phase N meets its criteria and I confirm.
+**The phased build (phases 0 to 8) is complete and deployed.** Consilium now
+runs in maintenance and extension mode: no more phase gates, but every other
+rule in this file still applies, including planning before multi-file changes
+and recording non-obvious decisions.
 
-**Vertical slices.** Every phase ends runnable and demonstrable.
+**Vertical slices.** Any new feature ends runnable and demonstrable, not
+half-wired.
 
 **Tests where correctness is load-bearing.** All seven check functions get real
 unit tests with fixture data including edge cases. Agent prompts get eval
@@ -197,20 +204,21 @@ consilium/
     agents/            prompt plus parse, one per agent type
     audit/             the seven checks, zero LLM calls
     retrieval/         guideline corpus, embeddings, search
+    mcp/               guideline retrieval exposed as an MCP server
     db/                models, migrations, checkpointer
+    rate_limit.py      per-IP cap on the live deploy
   data/                snapshotted clinical reference data, committed
   web/                 Next.js
   fixtures/            synthetic patients
   evals/               fixture cases and expected findings
-  docs/                PLAN.md, DESIGN.md, decisions/
+  docs/                DESIGN.md, decisions/
 ```
 
 ---
 
-## Definition of done for any phase
+## Definition of done for any change
 
 - Runs end to end from clean checkout with documented commands
 - Types check clean, lints clean
-- Acceptance criteria in `PLAN.md` demonstrably met
 - No TODO comments left behind
 - A note in `docs/decisions/` for any non-obvious choice
