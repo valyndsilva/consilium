@@ -48,8 +48,20 @@ class ApproveRequest(BaseModel):
     annotation: str | None = None
 
 
-async def _record_consult(database_url: str, consult_id: str, status: str, created_at: datetime) -> None:
-    engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
+def _pooled_engine():
+    # Transaction-mode pooler recycles the backend server connection between
+    # statements; a client-side cached prepared statement can end up
+    # executed against a different server connection than the one that
+    # prepared it. Same gotcha as api/db/checkpointer.py, same fix.
+    database_url = os.environ["DATABASE_URL_POOLED"]
+    return create_async_engine(
+        database_url.replace("postgresql://", "postgresql+psycopg://", 1),
+        connect_args={"prepare_threshold": None},
+    )
+
+
+async def _record_consult(consult_id: str, status: str, created_at: datetime) -> None:
+    engine = _pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(
             insert(ConsultRecord).values(id=consult_id, status=status, created_at=created_at)
@@ -57,8 +69,8 @@ async def _record_consult(database_url: str, consult_id: str, status: str, creat
     await engine.dispose()
 
 
-async def _sync_consult_status(database_url: str, consult_id: str, status: str) -> None:
-    engine = create_async_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
+async def _sync_consult_status(consult_id: str, status: str) -> None:
+    engine = _pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(
             update(ConsultRecord).where(ConsultRecord.id == consult_id).values(status=status)
@@ -68,9 +80,7 @@ async def _sync_consult_status(database_url: str, consult_id: str, status: str) 
 
 @router.get("/consults")
 async def list_consults() -> list[dict]:
-    engine = create_async_engine(
-        os.environ["DATABASE_URL_DIRECT"].replace("postgresql://", "postgresql+psycopg://", 1)
-    )
+    engine = _pooled_engine()
     async with engine.connect() as conn:
         result = await conn.execute(
             select(ConsultRecord).order_by(ConsultRecord.created_at.desc()).limit(50)
@@ -88,9 +98,7 @@ async def delete_consult(consult_id: str, request: Request) -> dict:
     graph = request.app.state.graph
     await graph.checkpointer.adelete_thread(consult_id)
 
-    engine = create_async_engine(
-        os.environ["DATABASE_URL_DIRECT"].replace("postgresql://", "postgresql+psycopg://", 1)
-    )
+    engine = _pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(delete(ConsultRecord).where(ConsultRecord.id == consult_id))
     await engine.dispose()
@@ -114,7 +122,7 @@ async def start_consult(request: Request, body: StartConsultRequest) -> dict:
     )
     config = {"configurable": {"thread_id": consult_id}}
 
-    await _record_consult(os.environ["DATABASE_URL_DIRECT"], consult_id, "created", created_at)
+    await _record_consult(consult_id, "created", created_at)
 
     first_checkpoint = asyncio.Event()
 
@@ -126,7 +134,7 @@ async def start_consult(request: Request, body: StartConsultRequest) -> dict:
         first_checkpoint.set()
         snapshot = await graph.aget_state(config)
         final_status = snapshot.values.get("status", "created")
-        await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
+        await _sync_consult_status(consult_id, final_status)
 
     asyncio.create_task(run())
     await asyncio.wait_for(first_checkpoint.wait(), timeout=10)
@@ -156,7 +164,7 @@ async def approve_consult(consult_id: str, body: ApproveRequest, request: Reques
         snapshot = await graph.aget_state(config)
         final_status = snapshot.values.get("status")
         if final_status:
-            await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, final_status)
+            await _sync_consult_status(consult_id, final_status)
 
     asyncio.create_task(run())
     await asyncio.wait_for(first_update.wait(), timeout=10)
@@ -195,7 +203,7 @@ async def revert_consult(consult_id: str, request: Request) -> dict:
         raise HTTPException(status_code=409, detail="no prior sign-off decision found to revert to")
 
     await graph.aupdate_state(target.config, {})
-    await _sync_consult_status(os.environ["DATABASE_URL_DIRECT"], consult_id, "awaiting_signoff")
+    await _sync_consult_status(consult_id, "awaiting_signoff")
     return {"consult_id": consult_id, "status": "awaiting_signoff"}
 
 
