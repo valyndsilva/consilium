@@ -1,14 +1,17 @@
 # Consilium
 
-A multi-agent deprescribing review system.
+A multi-agent medication review system: it catches the conflicts no single
+clinician can see.
 
 An elderly patient on fourteen medications across five conditions, each drug
 prescribed by a different specialist who never spoke to the others. Consilium
 simulates the meeting they should have had.
 
-Specialty advocate agents defend their own prescriptions in isolated context. A
-mediator proposes a reduced regimen. A deterministic auditor verifies that
-regimen against published clinical criteria before a clinician signs off.
+Specialty advocate agents defend their own prescriptions in isolated context,
+each reasoning independently and never seeing another specialist's argument.
+A mediator reconciles their positions into a proposed regimen. A deterministic
+auditor, zero LLM calls, verifies every change against published clinical
+criteria before a clinician signs off.
 
 **No LLM produces a verdict.** Agents extract, argue and explain. Code decides.
 
