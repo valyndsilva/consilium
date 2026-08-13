@@ -173,11 +173,42 @@ uv run uvicorn api.main:app --reload
 cd web && npm install && npm run dev
 ```
 
+Backend on `http://localhost:8000`, frontend on `http://localhost:3000`. Run a
+consultation from the frontend, or drive the API directly against a fixture.
+
 Run the auditor alone against a fixture, no model calls and no cost:
 
 ```bash
 uv run python -c "from api.audit.run import run_audit; from fixtures.patient_b import patient_b; print(run_audit(*patient_b()))"
 ```
+
+---
+
+## MCP server
+
+Guideline retrieval is also exposed as a standalone MCP tool, `lookup_guidelines`,
+served from `/mcp` alongside the API. Specialty advocates call it in-process;
+it's also a real externally-reachable endpoint any MCP client can connect to.
+
+With the backend already running (see above), in a separate terminal:
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+Open the URL it prints, click **Add Servers**, and connect with transport
+`Streamable HTTP` and URL `http://localhost:8000/mcp`:
+
+![MCP Inspector connected to the consilium server](docs/images/mcp-inspector-connect.png)
+
+In the Tools tab, call `lookup_guidelines` with a query, a specialty (one of
+the values in `data/guidelines.py`, e.g. `cardiology`) and `top_k`:
+
+![Calling lookup_guidelines with query, specialty and top_k](docs/images/mcp-inspector-call.png)
+
+Real guideline excerpts come back, each with an id and a source citation:
+
+![lookup_guidelines results with cited guideline excerpts](docs/images/mcp-inspector-results.png)
 
 ---
 
