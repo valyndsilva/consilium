@@ -4,8 +4,7 @@
 
 A clinician can mis-click approve or reject. There was no way back: once
 signoff resumes the interrupt, the decision is committed to that checkpoint
-and the run proceeds (mediate for a rejection with revision budget left, or
-report/done otherwise).
+and the run proceeds to report/done.
 
 ## Decision
 
@@ -30,8 +29,8 @@ is a complete, valid state on its own.
 
 A hand-rolled "restore these specific fields" undo would need to know every
 field a decision could have touched (`status`, `awaiting_signoff`,
-`revision_feedback`, `revision_count`, `proposals`, `ledger`, `report`,
-`cost_ledger`) and keep that list in sync as the state model grows. The
+`revision_count`, `proposals`, `ledger`, `report`, `cost_ledger`) and keep
+that list in sync as the state model grows. The
 checkpoint the graph already wrote is authoritative and complete; reusing it
 means revert can never drift out of sync with what mediate and signoff
 actually produce.
@@ -41,9 +40,14 @@ actually produce.
 Live-tested against a real fixture (`patient_a`) with an in-memory
 checkpointer before touching the Postgres-backed API: approve, revert,
 confirm status returns to `awaiting_signoff` with `report` cleared, then
-reject for real and confirm the reject-loop-into-mediation feature (see
-`api/graph/nodes/signoff.py`) still composes correctly on top of a reverted
-state.
+reject for real and confirm the still-pending sign-off reopens correctly on
+top of a reverted state.
+
+An earlier version of `signoff.py` looped a rejection back into `mediate`
+for a fresh proposal if revision budget remained; that was reverted after
+testing showed the sign-off screen reappearing after a rejection read as a
+bug, not a feature. Reject is now terminal, same as approve, and this
+revert path applies to either outcome unchanged.
 
 ## Limits
 

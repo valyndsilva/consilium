@@ -237,7 +237,10 @@ uv run python -m api.retrieval.embeddings   # populate guideline_embeddings; loc
 **Backend (Render).** Build from the repository's `Dockerfile`. Environment
 variables: `GROQ_API_KEY`, `VOYAGE_AI_API_KEY`, `DATABASE_URL_POOLED`,
 `DATABASE_URL_DIRECT` (only needed if migrations run from the deployed
-instance rather than locally). For the free tier specifically, also set:
+instance rather than locally), and the four LangSmith variables from
+`.env.example` (`LANGSMITH_TRACING`, `LANGSMITH_ENDPOINT`,
+`LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`) for the live deploy to trace too.
+For the free tier specifically, also set:
 
 | Variable | Purpose |
 | --- | --- |
@@ -253,9 +256,9 @@ a live consultation run touches the backend at all — see below.
 page — including the landing page's fixture picker — only calls the backend
 once a visitor clicks "run consultation", so a cold Render instance only
 ever surfaces as a 30 to 50 second wait on that specific action, not on
-first page load. A pre-computed static result on the landing page, so a
-first-time visitor sees a finished regimen diff without waiting on anything,
-is a documented but not yet built improvement on this.
+first page load. That wait is a real live run, not a placeholder; see
+`docs/decisions/0004-no-static-demo-fixture.md` for why there is no
+pre-computed result shown instead.
 
 Once the Render URL is known, `api/main.py`'s CORS `allow_origins` needs the
 real Vercel origin added alongside the local dev one.

@@ -183,10 +183,9 @@ against their own entered regimen, not only the three fixtures.
 Target cost is zero. The architecture below is designed around that rather than
 apologising for it.
 
-- Frontend on Vercel. The default consultation is a pre-computed result shipped
-  as a static JSON fixture inside the Next.js app, rendered without touching the
-  backend at all. A first visitor sees the full regimen diff, findings and ledger
-  instantly.
+- Frontend on Vercel. No pre-computed static result: every consultation,
+  including the sample fixtures, is a real live run against the real backend.
+  See `docs/decisions/0004-no-static-demo-fixture.md` for why.
 - FastAPI containerised, deployed on Render's free tier. It sleeps after
   inactivity and takes 30 to 50 seconds to wake. This is acceptable precisely
   because only the live-run path touches it, and a live run takes that long
