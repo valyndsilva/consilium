@@ -58,6 +58,12 @@ async def open_checkpointer() -> AsyncIterator[AsyncPostgresSaver]:
         kwargs=_POOL_KWARGS,
         open=False,
         connection_class=AsyncConnection[DictRow],
+        # Supabase's transaction pooler closes idle connections well inside
+        # psycopg_pool's own 10-minute max_idle default. Without a check
+        # callback, the pool hands out a connection it hasn't verified is
+        # still alive, and the first query on it fails with a bare "server
+        # closed the connection unexpectedly".
+        check=AsyncConnectionPool.check_connection,
     ) as pool:
         serde = JsonPlusSerializer(allowed_msgpack_modules=_ALLOWED_MSGPACK_MODULES)
         checkpointer = AsyncPostgresSaver(pool, serde=serde)
