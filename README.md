@@ -175,7 +175,7 @@ evaluate renal dosing, no eGFR recorded" rather than an assumed value.
 | API | FastAPI | Async-native, matches the concurrent fan-out |
 | Types | Pydantic v2 | One vocabulary for state and structured output |
 | Database | Supabase Postgres, pgvector | App data, checkpoints and embeddings in one place |
-| Migrations | Alembic | Schema versioning from phase 3 onward |
+| Migrations | Alembic | Schema versioning, introduced once the schema stabilised |
 | Inference | Groq (advocates), stronger model (extraction, mediation, report) | Split by task difficulty |
 | Frontend | Next.js, TypeScript, Tailwind | Server components by default |
 | Streaming | Server-sent events | One-directional, no WebSocket state to manage |

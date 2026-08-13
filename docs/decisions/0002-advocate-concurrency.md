@@ -2,8 +2,8 @@
 
 ## Context
 
-Phase 4's acceptance criterion requires concurrent advocate time to be
-meaningfully below the sequential sum, measured and recorded.
+A core requirement for the advocate fan-out: concurrent advocate time needed
+to land meaningfully below the sequential sum, measured and recorded.
 
 ## Measurement
 
@@ -40,5 +40,7 @@ same testing caught and fixed.
 The concurrency gain is real, but a five-advocate consult already sits
 close enough to Groq's free-tier ceiling that a production deployment
 serving more than one consult around the same time would need either a
-paid tier or request queuing. Phase 8's deploy plan should account for this
-rather than assume free-tier headroom scales with usage.
+paid tier or request queuing. The live deploy accounts for this rather than
+assuming free-tier headroom scales with usage: `MAX_LIVE_SPECIALTIES` caps
+advocate fan-out per run, and `RATE_LIMIT_PER_HOUR` caps requests per IP
+(`api/rate_limit.py`, `api/graph/nodes/advocates.py`).

@@ -2,10 +2,11 @@
 
 ## Context
 
-Phase 8's original plan called for a pre-computed result shipped as a static
-JSON fixture, rendered on the landing page without touching the backend, so a
-first-time visitor sees a finished regimen diff instantly rather than waiting
-through a real run and a possible 30 to 50 second Render wake-up.
+The deploy plan originally called for a pre-computed result shipped as a
+static JSON fixture, rendered on the landing page without touching the
+backend, so a first-time visitor sees a finished regimen diff instantly
+rather than waiting through a real run and a possible 30 to 50 second
+Render wake-up.
 
 ## Decision
 
