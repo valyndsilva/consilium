@@ -190,8 +190,9 @@ apologising for it.
   inactivity and takes 30 to 50 seconds to wake. This is acceptable precisely
   because only the live-run path touches it, and a live run takes that long
   anyway. The button states that the first run wakes the service.
-- Supabase Postgres, free tier. Check the inactivity pause policy and add a
-  keep-alive ping if needed.
+- Supabase Postgres, free tier, paused after 7 days of low activity. Kept
+  alive by `.github/workflows/keep-alive.yml`, a scheduled ping against
+  `GET /consults` (a real query, unlike `/health`) every 6 days.
 - Live runs rate limited by IP, capped at three specialties and one revision
   pass. Built: `api/rate_limit.py`, `MAX_LIVE_SPECIALTIES`,
   `MAX_LIVE_REVISION_PASSES`.
