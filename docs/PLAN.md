@@ -197,7 +197,10 @@ apologising for it.
   pass. Built: `api/rate_limit.py`, `MAX_LIVE_SPECIALTIES`,
   `MAX_LIVE_REVISION_PASSES`.
 - Keep egress off the backend. Static assets serve from Vercel.
-- README GIF: fan-out, findings raised, regimen diff, sign-off gate
+- README walkthrough: regimen entry, sample patient picker, sign-off gate
+  (approved and rejected outcomes), regimen diff, findings, and the trace
+  view, as screenshots rather than a single GIF — more legible on GitHub,
+  same evidence. See the README's Walkthrough section.
 
 ---
 

@@ -29,6 +29,40 @@ decision support prototype for clinicians, not a patient-facing service.
 
 ---
 
+## Walkthrough
+
+A clinician enters a regimen directly, no free text, no chat box:
+
+![Blank regimen entry form](docs/images/enter-your-regimen-blank.png)
+![Regimen entered: digoxin, diazepam, lorazepam, tramadol](docs/images/enter-your-regimen-filled.png)
+
+Or picks one of the nine pre-seeded sample patients:
+
+![Choosing a nine-medication sample patient](docs/images/sample-patient-data.png)
+
+Advocates argue their own prescriptions in isolated context, the mediator
+proposes changes cited to real findings, and nothing is final until a
+clinician signs off:
+
+![Sign-off required: approve or reject a proposed regimen change](docs/images/consult-1-sign-off-required-screen.png)
+![Approved consult: report, regimen diff, findings and trade-off ledger](docs/images/consult-1-approved-consult.png)
+
+A rejection is terminal, same as approval, and never silently discarded:
+
+![Sign-off required for a different regimen: digoxin dose reduction, duplicate benzodiazepines](docs/images/consult-2-sign-off-required-screen.png)
+![Rejected consult: escalated, unchanged regimen, full findings still shown](docs/images/consult-2-rejected-consult.png)
+
+Every consult is listed in history, pending sign-offs sorted first:
+
+![Consultation history: pending review flagged first, status pills, delete](docs/images/consultations-history.png)
+
+Every run has a first-party trace: per-node latency, concurrent versus
+sequential fan-out timing, token cost, and every deterministic check that ran:
+
+![Trace view: advocate fan-out speed-up, per-node timing, cost, audit log](docs/images/consultations-trace.png)
+
+---
+
 ## Workflow
 
 ```mermaid
