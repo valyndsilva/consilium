@@ -3,8 +3,8 @@
 Nine synthetic patients, built entirely from the 30-substance palette in
 `data/substances.py`. No new reference data was added for these: every
 finding below traces to a dataset already in `data/`. Patients A, B and C were
-built in phase 3 for the demo UI; D, E, F, G, H and I were added in phase 6
-specifically to exercise auditor paths A/B/C don't reach — a real
+built for the demo UI; D, E, F, G, H and I were added specifically to
+exercise auditor paths A/B/C don't reach: a real
 renal-dosing fail (not just undetermined), START, duplicate benzodiazepines,
 the antipsychotic and PPI STOPP criteria, two of the four cascade pairs not
 already covered, and a larger zero-finding clean case.

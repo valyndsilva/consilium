@@ -1,6 +1,6 @@
-"""Dummy extract node. Phase 5 replaces this with the point where a regimen
-submitted through the structured entry form enters the graph; there is no
-extraction step, per docs/PLAN.md phase 4."""
+"""No-op node kept for graph topology and timing consistency. The regimen
+enters already typed, from the structured entry form on submission; there is
+no extraction step to perform here."""
 
 from datetime import UTC, datetime
 

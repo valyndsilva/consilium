@@ -1,6 +1,6 @@
-"""The fixed drug palette phase 1 covers and phase 3 fixtures draw from.
+"""The fixed drug palette the data model covers and the fixtures draw from.
 
-Not an exhaustive formulary. Chosen to span the specialties and deprescribing
+Not an exhaustive formulary. Chosen to span the specialties and clinical
 patterns (renal-critical dosing, anticholinergic burden, duplicate classes,
 prescribing cascades, high-risk interactions) the auditor needs fixture
 coverage for. See data/README.md for what is deliberately out of scope.

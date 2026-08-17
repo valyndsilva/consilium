@@ -7,7 +7,7 @@ behaviour and general best-practice instincts.
 
 ## What Consilium is
 
-A multi-agent deprescribing review. An elderly patient on 14 medications across
+A multi-agent medication review. An elderly patient on 14 medications across
 five conditions, each drug prescribed by a different specialist who never spoke
 to the others. Consilium simulates the meeting they should have had.
 
@@ -112,7 +112,7 @@ evidence, source citation and a human-readable message. Never a bare string.
   Use Supabase as managed Postgres only. Do not use its Auth, Realtime, Storage
   or auto-generated REST API, and never connect the frontend to it directly.
   All access goes through FastAPI.
-- Migrations: Alembic, introduced at the end of phase 3 once the schema settles.
+- Migrations: Alembic, introduced once the schema settles.
   Alembic uses the direct connection string, the app uses the pooled one.
   Disable prepared statement caching on the pooled connection or the checkpointer
   will fail intermittently.

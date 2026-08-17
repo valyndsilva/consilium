@@ -2,7 +2,7 @@
 
 STOPP flags a drug that should be stopped or reconsidered. START flags a drug
 class that is absent despite a documented indication for it. Fields describe
-the trigger structurally; phase 2's auditor evaluates them against a patient
+the trigger structurally; the auditor evaluates them against a patient
 and regimen. Criterion wording is quoted or closely paraphrased from the
 source; criterion numbering follows the source's section lettering, not
 necessarily the exact sub-item number, which should be re-verified against

@@ -2,8 +2,8 @@
 
 The safety gate, not a preference: CLAUDE.md is explicit that a regimen
 failing this is rejected outright, never presented as a trade-off. This check
-takes whatever regimen it is handed, the original today, a mediator's
-proposal from phase 5 onward, so the same function verifies both.
+takes whatever regimen it is handed, the original or a mediator's proposal,
+so the same function verifies both.
 """
 
 import time

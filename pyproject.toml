@@ -1,7 +1,7 @@
 [project]
 name = "consilium"
 version = "0.1.0"
-description = "A multi-agent deprescribing review"
+description = "A multi-agent medication review"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.19.0",

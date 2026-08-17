@@ -35,10 +35,10 @@ stock photography. Also avoid the current generated-design defaults: cream
 background with a serif display and a terracotta accent, or near-black with
 one acid accent. Neither is a choice, both are habits.
 
-Revised for phase 6+: a modern clinical dashboard rather than a flat editorial
-page, closer in register to Linear or Stripe's own dashboards than to the
-original hairline-only treatment. The underlying discipline is unchanged, only
-its expression: still no chat box, still every finding cited, still
+The design is a modern clinical dashboard rather than a flat editorial page,
+closer in register to Linear or Stripe's own dashboards than to a
+hairline-only treatment. The underlying discipline stays constant: still no
+chat box, still every finding cited, still
 undetermined given equal weight. What changed is that structure is now carried
 by cards with real elevation and rounded corners instead of hairline rules
 alone, and severity is a legible badge, not only a left-border tint.

@@ -1,4 +1,4 @@
-// Shared style tokens for the phase 6+ visual direction: cards with real
+// Shared style tokens for the visual direction: cards with real
 // elevation and rounded corners, severity as a legible badge. See
 // docs/DESIGN.md's "Visual direction" section. Kept here because the same
 // card and badge shapes repeat across the consultation screen, the landing

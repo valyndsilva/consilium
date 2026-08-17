@@ -1,4 +1,4 @@
-"""SQLAlchemy models, migrated with Alembic against the phase 3 baseline."""
+"""SQLAlchemy models, migrated with Alembic against the empty baseline."""
 
 from datetime import datetime
 
@@ -14,7 +14,7 @@ class Base(DeclarativeBase):
 
 
 class GuidelineEmbedding(Base):
-    """Phase 4's retrieval corpus."""
+    """The retrieval corpus, embedded for vector search."""
 
     __tablename__ = "guideline_embeddings"
 

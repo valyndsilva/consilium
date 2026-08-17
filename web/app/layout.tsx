@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Consilium — the deprescribing review",
+  title: "Consilium: multi-agent medication review",
   description:
     "Five specialty advocates argue their prescriptions, a mediator proposes a reduced regimen, and a deterministic auditor checks it against published clinical criteria before a clinician signs off.",
 };

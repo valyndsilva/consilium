@@ -1,4 +1,4 @@
-"""Single-agent baseline for the phase 6 eval harness, not part of the
+"""Single-agent baseline for the eval harness, not part of the
 consult graph and never invoked by it.
 
 Given the patient's entire profile and full regimen in one call, no isolated

@@ -32,6 +32,25 @@ decision support prototype for clinicians, not a patient-facing service.
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[Patient's current medications] --> B[Specialist agents each argue for their own drugs]
+    B --> C[Mediator proposes a reduced regimen]
+    C --> D[Deterministic checks verify every change against published data]
+    D --> E{Clinician reviews}
+    E -->|approve| F[Regimen updated]
+    E -->|reject| G[Escalated, nothing changes]
+```
+
+The specialist agents never see each other's reasoning, so the disagreement
+is real, not averaged away. The deterministic checks are the only thing that
+can raise a finding: an agent can propose, but code decides. See Workflow
+below for the full technical pipeline.
+
+---
+
 ## Walkthrough
 
 A clinician enters a regimen directly, no free text, no chat box:

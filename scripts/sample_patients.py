@@ -1,8 +1,8 @@
-"""Two hand-authored patients for phase 2's own tests and CLI demo.
+"""Two hand-authored patients for the auditor's own tests and CLI demo.
 
-Not the phase 3 fixture deliverable: these exist only to prove the seven
+Not the documented fixture patients: these exist only to prove the seven
 checks work, and are deliberately dense rather than narratively realistic.
-Phase 3 builds the documented, narrative fixture patients in fixtures/.
+The documented, narrative fixture patients live in fixtures/.
 """
 
 from datetime import date

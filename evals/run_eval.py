@@ -1,4 +1,4 @@
-"""Phase 6 eval harness. Three tiers, in order of cost:
+"""Eval harness. Three tiers, in order of cost:
 
 1. Deterministic checks over all 10 fixtures against evals/expected/*.json:
    zero LLM calls, exact assertions, safe to run on every change to the

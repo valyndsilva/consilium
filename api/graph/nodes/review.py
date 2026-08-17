@@ -1,4 +1,4 @@
-"""Runs the phase 2 auditor for real: the seven deterministic checks, zero
+"""Runs the auditor for real: the seven deterministic checks, zero
 LLM calls, against the regimen advocates just argued over."""
 
 from datetime import UTC, datetime
