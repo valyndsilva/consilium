@@ -280,6 +280,48 @@ def test_a_decision_is_accepted_as_soon_as_the_stream_completes(
     assert client.get("/consults", headers=auth(token)).json()[0]["status"] == "completed"
 
 
+def test_reopening_a_failed_run_cannot_repeat_paid_calls_past_the_rate_limit(
+    client: TestClient, model_calls: Counter[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fail(*_: object) -> None:
+        model_calls["mediate"] += 1
+        raise RuntimeError("unusable model output")
+
+    monkeypatch.setenv("RATE_LIMIT_PER_HOUR", "2")
+    monkeypatch.setattr(
+        importlib.import_module("api.graph.nodes.mediate"), "propose_regimen", fail
+    )
+    consult_id, token = start(client)
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            events(client, consult_id, token)
+    assert model_calls["mediate"] == 3
+    for _ in range(3):
+        assert events(client, consult_id, token)[-1]["event"] == "error"
+    assert model_calls["mediate"] == 3
+
+
+def test_a_decision_cannot_be_undone_while_its_report_is_being_written(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def slow_report(*_: object) -> tuple[str, CostEntry]:
+        await asyncio.sleep(0.4)
+        cost = CostEntry(node="report", prompt_tokens=1, completion_tokens=1, cost_usd=0.0)
+        return "the report", cost
+
+    monkeypatch.setattr(
+        importlib.import_module("api.graph.nodes.report"), "write_report", slow_report
+    )
+    consult_id, token = start(client)
+    status(client, consult_id, token)
+    client.post(f"/consults/{consult_id}/approve", json=APPROVE, headers=auth(token))
+    undo = f"/consults/{consult_id}/revert"
+    assert client.post(undo, headers=auth(token)).status_code == 409
+    assert status(client, consult_id, token) == "completed"
+    assert client.post(undo, headers=auth(token)).status_code == 200
+    assert status(client, consult_id, token) == "awaiting_signoff"
+
+
 def test_a_decision_cannot_be_replayed(client: TestClient, model_calls: Counter[str]) -> None:
     consult_id, token = start(client)
     running = client.post(f"/consults/{consult_id}/approve", json=APPROVE, headers=auth(token))
