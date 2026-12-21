@@ -7,15 +7,20 @@ starting it returned; see api/routes/ownership.py."""
 import asyncio
 import json
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from langchain_core.runnables import RunnableConfig
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command, StateSnapshot
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, insert, select, update
 from sse_starlette.sse import EventSourceResponse
 
+from api import ai_budget
 from api.db import engine as db
 from api.db.models import ConsultRecord
 from api.graph.state import ConsultId, ConsultState, DrugEntry, Patient
@@ -37,6 +42,11 @@ MAX_REQUEST_CHARS = 32_000
 MAX_COST_CEILING = 5.0
 
 STREAM_POLL_SECONDS = 1.0
+
+USAGE_LIMIT = {
+    "code": "usage_limit",
+    "message": "The demo has reached its usage limit for now. Please try again later.",
+}
 
 # Consultations this process is running now. Without it, every open stream
 # resumed the same unfinished run and repeated its model calls. In memory is
@@ -65,6 +75,43 @@ def _awaiting_decision(snapshot: StateSnapshot) -> bool:
         and signoff is not None
         and signoff.status == "pending"
     )
+
+
+@asynccontextmanager
+async def _budget_refusals() -> AsyncIterator[None]:
+    """Turns a budget refusal into a response. The page tells it apart from an
+    ordinary error by its code."""
+    try:
+        yield
+    except ai_budget.BudgetExceeded:
+        raise HTTPException(status_code=503, detail=USAGE_LIMIT) from None
+    except ai_budget.BudgetUnavailable:
+        raise HTTPException(status_code=503, detail="the service is unavailable") from None
+
+
+async def _rewind_to_signoff(
+    graph: CompiledStateGraph, config: RunnableConfig, consult_id: str
+) -> bool:
+    """Back to the checkpoint written right before the latest sign-off
+    decision, or False if there is none."""
+    async for snapshot in graph.aget_state_history(config):
+        if _awaiting_decision(snapshot):
+            await graph.aupdate_state(snapshot.config, {})
+            await _sync_consult_status(consult_id, "awaiting_signoff")
+            return True
+    return False
+
+
+async def _stop_at_usage_limit(
+    graph: CompiledStateGraph, config: RunnableConfig, consult_id: str
+) -> None:
+    """Ends a run the budget will not let finish. If only the report is
+    missing, the decision is offered again rather than kept without one.
+    Nothing else sets "failed", so that status is what tells a returning
+    visitor why the run stopped."""
+    if not await _rewind_to_signoff(graph, config, consult_id):
+        await graph.aupdate_state(config, {"status": "failed"})
+        await _sync_consult_status(consult_id, "failed")
 
 
 class StartConsultRequest(BaseModel):
@@ -145,6 +192,9 @@ async def start_consult(
     body: StartConsultRequest,
     owner_token: Annotated[str, Depends(owner_token_for_new_consult)],
 ) -> dict:
+    async with _budget_refusals():
+        await ai_budget.start_run()
+
     graph = request.app.state.graph
     consult_id = ConsultId(f"consult-{uuid.uuid4().hex[:8]}")
     created_at = datetime.now(UTC)
@@ -158,7 +208,7 @@ async def start_consult(
         specialties=[],
         cost_ceiling=body.cost_ceiling,
     )
-    config = {"configurable": {"thread_id": consult_id}}
+    config: RunnableConfig = {"configurable": {"thread_id": consult_id}}
 
     await _record_consult(consult_id, "created", created_at, hash_token(owner_token))
 
@@ -174,6 +224,8 @@ async def start_consult(
             snapshot = await graph.aget_state(config)
             final_status = snapshot.values.get("status", "created")
             await _sync_consult_status(consult_id, final_status)
+        except ai_budget.BudgetExceeded:
+            await _stop_at_usage_limit(graph, config, consult_id)
         finally:
             _running.discard(consult_id)
 
@@ -194,7 +246,13 @@ async def approve_consult(consult_id: str, body: ApproveRequest, request: Reques
     # caller isn't stuck waiting the entire pass out with no feedback; the
     # frontend reconnects to /stream to watch what happens next live.
     graph = request.app.state.graph
-    config = {"configurable": {"thread_id": consult_id}}
+    config: RunnableConfig = {"configurable": {"thread_id": consult_id}}
+
+    # Before the decision is recorded, so a refusal leaves it still pending. A
+    # rejection writes no report and needs no budget.
+    if body.approved:
+        async with _budget_refusals():
+            await ai_budget.check_room_for_report()
 
     snapshot = await graph.aget_state(config)
     if consult_id in _running or not _awaiting_decision(snapshot):
@@ -215,6 +273,8 @@ async def approve_consult(consult_id: str, body: ApproveRequest, request: Reques
             final_status = snapshot.values.get("status")
             if final_status:
                 await _sync_consult_status(consult_id, final_status)
+        except ai_budget.BudgetExceeded:
+            await _stop_at_usage_limit(graph, config, consult_id)
         finally:
             _running.discard(consult_id)
 
@@ -234,12 +294,14 @@ async def revert_consult(consult_id: str, request: Request) -> dict:
     before wiring this in; see docs/decisions/.
     """
     graph = request.app.state.graph
-    config = {"configurable": {"thread_id": consult_id}}
+    config: RunnableConfig = {"configurable": {"thread_id": consult_id}}
 
     # The report is still being written. Rewinding now would be overwritten
     # when it finishes, and the decision would silently come back.
     if consult_id in _running:
-        raise HTTPException(status_code=409, detail="this consultation is still running")
+        raise HTTPException(status_code=409, detail={
+            "code": "still_running", "message": "this consultation is still running",
+        })
 
     current = await graph.aget_state(config)
     if not current.values:
@@ -250,25 +312,15 @@ async def revert_consult(consult_id: str, request: Request) -> dict:
     ):
         raise HTTPException(status_code=409, detail="no decision has been made yet, nothing to revert")
 
-    target = None
-    async for snapshot in graph.aget_state_history(config):
-        awaiting = snapshot.values.get("awaiting_signoff")
-        if snapshot.values.get("status") == "awaiting_signoff" and awaiting is not None and awaiting.status == "pending":
-            target = snapshot
-            break
-
-    if target is None:
+    if not await _rewind_to_signoff(graph, config, consult_id):
         raise HTTPException(status_code=409, detail="no prior sign-off decision found to revert to")
-
-    await graph.aupdate_state(target.config, {})
-    await _sync_consult_status(consult_id, "awaiting_signoff")
     return {"consult_id": consult_id, "status": "awaiting_signoff"}
 
 
 @router.get("/consults/{consult_id}/stream", dependencies=[Depends(require_consult_owner)])
 async def stream_consult(consult_id: str, request: Request) -> EventSourceResponse:
     graph = request.app.state.graph
-    config = {"configurable": {"thread_id": consult_id}}
+    config: RunnableConfig = {"configurable": {"thread_id": consult_id}}
 
     async def event_generator():
         seq = 0
@@ -307,19 +359,24 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
                 try:
                     await check_rate_limit(request)
                 except HTTPException as limited:
-                    yield envelope("error", None, {"message": limited.detail})
+                    yield envelope("error", None, {"code": "rate_limited", "message": limited.detail})
                     return
                 _running.add(consult_id)
                 try:
                     async for graph_update in graph.astream(None, config, stream_mode="updates"):
                         for node_name, node_update in graph_update.items():
                             yield envelope("node_update", node_name, node_update)
+                except ai_budget.BudgetExceeded:
+                    await _stop_at_usage_limit(graph, config, consult_id)
                 finally:
                     _running.discard(consult_id)
                 snapshot = await graph.aget_state(config)
                 yield envelope("snapshot", None, snapshot.values)
                 break
 
+        if snapshot.values["status"] == "failed":
+            yield envelope("error", None, USAGE_LIMIT)
+            return
         yield envelope("complete", None, {})
 
     return EventSourceResponse(event_generator())

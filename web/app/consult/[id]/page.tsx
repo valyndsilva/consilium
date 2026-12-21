@@ -8,8 +8,12 @@ import { SpecialtyPanel } from "@/components/SpecialtyPanel";
 import { FindingsPanel } from "@/components/FindingsPanel";
 import { Ledger } from "@/components/Ledger";
 import { SignoffModal } from "@/components/SignoffModal";
+import { Notice } from "@/components/Notice";
 import { ConsultUnavailable } from "@/components/ConsultUnavailable";
-import { fetchConsultSnapshot, streamConsult, mergeConsultState, approveConsult, revertConsult } from "@/lib/api";
+import {
+  approveConsult, errorMessage, fetchConsultSnapshot, mergeConsultState, revertConsult,
+  streamConsult, USAGE_LIMIT_MESSAGE,
+} from "@/lib/api";
 import type { ConsultState } from "@/lib/types";
 import { BADGE_BASE, CARD, formatStatus, STATUS_BADGE } from "@/lib/ui";
 
@@ -22,9 +26,15 @@ export default function ConsultPage() {
   const [dismissedProposalId, setDismissedProposalId] = useState<string | null>(null);
   const [reverting, setReverting] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [undoError, setUndoError] = useState<string | null>(null);
+  // The stream ended before the run did, so nothing on this page will move
+  // again, whatever the last status said.
+  const [stopped, setStopped] = useState(false);
   const stateRef = useRef<ConsultState | null>(null);
 
-  const active = state ? ["created", "running"].includes(state.status) : true;
+  const unfinished = state ? ["created", "running"].includes(state.status) : true;
+  const active = unfinished && !stopped;
 
   useEffect(() => {
     if (!active) return;
@@ -33,7 +43,7 @@ export default function ConsultPage() {
   }, [startedAt, active]);
 
   async function watchStream(cancelledRef: { current: boolean }) {
-    await streamConsult(params.id, (event) => {
+    const refusal = await streamConsult(params.id, (event) => {
       if (cancelledRef.current) return;
       if (event.event === "node_update" && stateRef.current) {
         const merged = mergeConsultState(stateRef.current, event.data as Partial<ConsultState>);
@@ -45,6 +55,15 @@ export default function ConsultPage() {
         setState(event.data as ConsultState);
       }
     });
+    if (cancelledRef.current) return;
+    setNotice(refusal);
+    setStopped(refusal !== null);
+    setUndoError(null);
+  }
+
+  function showStreamLost() {
+    setNotice("the connection was lost. reload the page to see where this consultation is.");
+    setStopped(true);
   }
 
   useEffect(() => {
@@ -56,7 +75,9 @@ export default function ConsultPage() {
       stateRef.current = snapshot;
       await watchStream(cancelledRef);
     })().catch(() => {
-      if (!cancelledRef.current && !stateRef.current) setUnavailable(true);
+      if (cancelledRef.current) return;
+      if (stateRef.current) showStreamLost();
+      else setUnavailable(true);
     });
     return () => {
       cancelledRef.current = true;
@@ -65,22 +86,44 @@ export default function ConsultPage() {
 
   async function handleSignoff(approved: boolean, annotation: string | null) {
     setDismissedProposalId(null);
-    await approveConsult(params.id, approved, annotation);
+    setNotice(null);
+    setStopped(false);
+    try {
+      await approveConsult(params.id, approved, annotation);
+    } catch (error) {
+      setNotice(errorMessage(error, "could not record the decision. try again."));
+      return;
+    }
     router.refresh();
     // A rejection with revision budget left resumes into a real mediate
     // pass rather than finishing instantly: reconnect to the live stream
     // so the clinician sees it happen instead of a frozen modal.
-    await watchStream({ current: false });
+    try {
+      await watchStream({ current: false });
+    } catch {
+      showStreamLost();
+      return;
+    }
+    // An approval comes back undecided only when the usage limit was reached
+    // before its report could be written.
+    if (approved && stateRef.current?.awaiting_signoff?.status === "pending") {
+      setNotice(USAGE_LIMIT_MESSAGE);
+    }
   }
 
   async function handleRevert() {
     if (!confirm("undo this decision and go back to the sign-off gate?")) return;
+    setUndoError(null);
     setReverting(true);
     try {
       await revertConsult(params.id);
       const snapshot = await fetchConsultSnapshot(params.id);
       stateRef.current = snapshot;
       setState(snapshot);
+      setNotice(null);
+      setStopped(false);
+    } catch (error) {
+      setUndoError(errorMessage(error, "could not undo the decision. try again."));
     } finally {
       setReverting(false);
     }
@@ -105,6 +148,7 @@ export default function ConsultPage() {
     );
   }
 
+  const status = unfinished && stopped ? "stopped" : state.status;
   const cost = state.cost_ledger.reduce((sum, c) => sum + c.cost_usd, 0);
   const latestProposal = state.proposals.at(-1);
   const afterRegimen = latestProposal
@@ -116,19 +160,19 @@ export default function ConsultPage() {
   return (
     <div className="min-h-full bg-neutral-50 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <nav className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900/50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-8 py-4">
           <a
             href="/"
             className="flex items-center gap-2 text-lg font-semibold tracking-tight text-neutral-950 no-underline hover:text-neutral-600 dark:text-neutral-50 dark:hover:text-neutral-300"
           >
             <span aria-hidden>←</span> consilium
           </a>
-          <div className="flex items-center gap-5 text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
             <span className="font-mono">{state.consult_id}</span>
             {active && <span>{Math.floor(elapsed / 1000)}s elapsed</span>}
             <span className="font-mono tabular-nums">${cost.toFixed(4)}</span>
-            <span className={`${BADGE_BASE} ${STATUS_BADGE[state.status] ?? STATUS_BADGE.created}`}>
-              {formatStatus(state.status)}
+            <span className={`${BADGE_BASE} ${STATUS_BADGE[status] ?? STATUS_BADGE.created}`}>
+              {formatStatus(status)}
             </span>
             <a href={`/consult/${params.id}/trace`} className="underline">trace</a>
             <a href="/consults" className="underline">history</a>
@@ -137,6 +181,7 @@ export default function ConsultPage() {
       </nav>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-8 py-8">
+        {notice && <Notice>{notice}</Notice>}
 
         {state.status === "awaiting_signoff" && latestProposal && dismissedProposalId === latestProposal.id && (
           <button
@@ -149,13 +194,13 @@ export default function ConsultPage() {
           </button>
         )}
 
-        <div className="grid grid-cols-[260px_1fr] gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[260px_1fr]">
           <aside>
             <h2 className="mb-3 text-sm font-semibold text-neutral-700 dark:text-neutral-300">specialists</h2>
-            <SpecialtyPanel specialties={state.specialties} positions={state.positions} status={state.status} />
+            <SpecialtyPanel specialties={state.specialties} positions={state.positions} status={status} />
           </aside>
 
-          <main className="flex flex-col gap-8">
+          <main className="flex min-w-0 flex-col gap-8">
             {state.awaiting_signoff && state.awaiting_signoff.status !== "pending" && (
               <section
                 className={`${CARD} border-l-4 p-5 ${
@@ -199,6 +244,11 @@ export default function ConsultPage() {
                 >
                   {reverting ? "undoing…" : "wrong decision? undo and decide again"}
                 </button>
+                {undoError && (
+                  <div className="mt-2">
+                    <Notice>{undoError}</Notice>
+                  </div>
+                )}
               </section>
             )}
 
@@ -238,6 +288,7 @@ export default function ConsultPage() {
         <SignoffModal
           proposal={latestProposal}
           ledger={state.ledger}
+          notice={notice}
           onDecide={handleSignoff}
           onClose={() => setDismissedProposalId(latestProposal.id)}
         />

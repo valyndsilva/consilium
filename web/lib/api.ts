@@ -11,6 +11,31 @@ function ownerHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+const REFUSALS: Record<string, string> = {
+  usage_limit: "The demo has reached its usage limit for now. Please try again later.",
+  rate_limited: "Your hourly limit has been reached. Please try again later.",
+  still_running:
+    "This consultation is still running. You can undo the decision once processing has finished.",
+};
+
+export const USAGE_LIMIT_MESSAGE = REFUSALS.usage_limit;
+
+// The API said no for a reason the visitor can act on. The message is ready
+// to show, unlike that of an ordinary Error.
+class RefusedError extends Error {}
+
+export function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof RefusedError ? error.message : fallback;
+}
+
+async function requestError(response: Response, action: string): Promise<Error> {
+  const body = await response.json().catch(() => null);
+  const code = response.status === 429 ? "rate_limited" : body?.detail?.code;
+  return code && REFUSALS[code]
+    ? new RefusedError(REFUSALS[code])
+    : new Error(`failed to ${action}: ${response.status}`);
+}
+
 export async function startConsult(
   patient: Patient,
   regimen: DrugEntry[],
@@ -21,7 +46,7 @@ export async function startConsult(
     body: JSON.stringify({ patient, regimen, cost_ceiling: 5.0 }),
   });
   if (!response.ok) {
-    throw new Error(`failed to start consult: ${response.status}`);
+    throw await requestError(response, "start consult");
   }
   const { consult_id, owner_token } = await response.json();
   localStorage.setItem(OWNER_TOKEN_KEY, owner_token);
@@ -39,7 +64,7 @@ export async function approveConsult(
     body: JSON.stringify({ approved, annotation }),
   });
   if (!response.ok) {
-    throw new Error(`failed to approve consult: ${response.status}`);
+    throw await requestError(response, "approve consult");
   }
   return response.json();
 }
@@ -50,7 +75,7 @@ export async function revertConsult(consultId: string): Promise<void> {
     headers: ownerHeaders(),
   });
   if (!response.ok) {
-    throw new Error(`failed to revert consult: ${response.status}`);
+    throw await requestError(response, "revert consult");
   }
 }
 
@@ -93,10 +118,11 @@ export async function fetchConsultSnapshot(consultId: string): Promise<ConsultSt
 
 // Read with fetch rather than EventSource, which cannot send a header: the
 // owner token would have to go in the URL, and from there into server logs.
+// Resolves to why the API stopped the run, or null if it reached its end.
 export async function streamConsult(
   consultId: string,
   onEvent: (event: NodeEventEnvelope) => void,
-): Promise<void> {
+): Promise<string | null> {
   const response = await fetch(`${API_BASE}/consults/${consultId}/stream`, {
     headers: ownerHeaders(),
   });
@@ -117,7 +143,9 @@ export async function streamConsult(
       onEvent(event);
       if (event.event === "complete" || event.event === "error") {
         await reader.cancel();
-        return;
+        if (event.event === "complete") return null;
+        const { code, message } = event.data as { code?: string; message: string };
+        return REFUSALS[code ?? ""] ?? message;
       }
     }
   }

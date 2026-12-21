@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.ai_budget import load_limits
 from api.db.checkpointer import open_checkpointer
 from api.graph.graph import build_graph
 from api.mcp.server import mcp_server
@@ -16,6 +17,8 @@ mcp_app = mcp_server.streamable_http_app(streamable_http_path="/")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # A limit that cannot be read stops the deploy, not the first visitor.
+    load_limits()
     # The MCP session manager needs its own startup, run inside this app's
     # lifespan since mounting alone doesn't trigger a sub-app's lifespan.
     async with (
