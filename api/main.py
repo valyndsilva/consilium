@@ -11,6 +11,7 @@ from api.db.checkpointer import open_checkpointer
 from api.graph.graph import build_graph
 from api.mcp.server import mcp_server
 from api.routes.consults import router as consults_router
+from api.routes.keep_alive import router as keep_alive_router
 
 mcp_app = mcp_server.streamable_http_app(streamable_http_path="/")
 
@@ -41,6 +42,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(consults_router)
+app.include_router(keep_alive_router)
 app.mount("/mcp", mcp_app)
 
 

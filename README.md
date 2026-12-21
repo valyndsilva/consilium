@@ -329,6 +329,9 @@ provider calls and $0.25 a day, and $3.00 a month. The `AI_*` variables in
 uv run python -m api.ai_usage_report
 ```
 
+Set `KEEP_ALIVE_TOKEN` too, to a random value (`openssl rand -hex 32`).
+`POST /keep-alive` refuses every request without it.
+
 Render's free tier sleeps after inactivity; the first request after a sleep
 takes 30 to 50 seconds to wake. This is acceptable specifically because only
 a live consultation run touches the backend at all — see below.
@@ -340,6 +343,19 @@ ever surfaces as a 30 to 50 second wait on that specific action, not on
 first page load. That wait is a real live run, not a placeholder; see
 `docs/decisions/0004-no-static-demo-fixture.md` for why there is no
 pre-computed result shown instead.
+
+**Keep-alive (Vercel Schedules).** `web/vercel.json` runs a private function
+once a day, between 06:00 and 06:15 UTC, which calls `POST /keep-alive` so
+Supabase sees database activity. Set `KEEP_ALIVE_TOKEN` in Vercel's production
+environment to the same value as on Render. To run it on demand and check the
+result, from `web/`:
+
+```bash
+vercel schedules invoke supabase-keep-alive
+vercel schedules executions list supabase-keep-alive --since 7d
+```
+
+See `docs/decisions/0005-daily-keep-alive-schedule.md`.
 
 Once the Render URL is known, `api/main.py`'s CORS `allow_origins` needs the
 real Vercel origin added alongside the local dev one.
