@@ -241,8 +241,9 @@ Run the auditor alone against a fixture, no model calls and no cost:
 uv run python -c "from api.audit.run import run_audit; from fixtures.patient_b import patient_b; print(run_audit(*patient_b()))"
 ```
 
-Run the tests. The ones for the AI usage budget need a Postgres server where
-they can create a temporary database, and are skipped without one:
+Run the tests. The ones for the AI usage budget and for resuming a saved
+consultation need a Postgres server where they can create a temporary database,
+and are skipped without one:
 
 ```bash
 docker compose up -d

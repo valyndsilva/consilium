@@ -1,40 +1,8 @@
-"""The budget is enforced inside Postgres, so these tests need a real one.
-
-Set TEST_DATABASE_URL to a server where a database may be created, such as the
-Docker Compose one. A new database is created, migrated and dropped again; the
-one in the URL is never written to.
-"""
-
-import os
-import subprocess
-import sys
-import uuid
-from collections.abc import Iterator
-from urllib.parse import urlsplit, urlunsplit
+"""The budget is enforced inside Postgres, so these tests need a real one; see
+tests/conftest.py."""
 
 import psycopg
 import pytest
-
-
-@pytest.fixture(scope="session")
-def migrated_database() -> Iterator[str]:
-    server = os.environ.get("TEST_DATABASE_URL")
-    if not server:
-        pytest.skip("TEST_DATABASE_URL is not set")
-    name = f"consilium_test_{uuid.uuid4().hex[:12]}"
-    url = urlunsplit(urlsplit(server)._replace(path=f"/{name}"))
-    with psycopg.connect(server, autocommit=True) as admin:
-        admin.execute(f'CREATE DATABASE "{name}"')
-        try:
-            with psycopg.connect(url, autocommit=True) as connection:
-                connection.execute("CREATE EXTENSION IF NOT EXISTS vector")
-            subprocess.run(
-                [sys.executable, "-m", "alembic", "upgrade", "head"],
-                check=True, capture_output=True, env={**os.environ, "DATABASE_URL_DIRECT": url},
-            )
-            yield url
-        finally:
-            admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
 
 
 @pytest.fixture
