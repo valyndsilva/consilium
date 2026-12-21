@@ -241,6 +241,15 @@ Run the auditor alone against a fixture, no model calls and no cost:
 uv run python -c "from api.audit.run import run_audit; from fixtures.patient_b import patient_b; print(run_audit(*patient_b()))"
 ```
 
+Run the tests. The ones for the AI usage budget need a Postgres server where
+they can create a temporary database, and are skipped without one:
+
+```bash
+docker compose up -d
+TEST_DATABASE_URL=postgresql://consilium:consilium@localhost:5432/consilium uv run pytest
+cd web && npx playwright install chromium && npm test
+```
+
 ---
 
 ## MCP server
@@ -294,7 +303,7 @@ uv run python -m api.retrieval.embeddings   # populate guideline_embeddings; loc
 ```
 
 Run `alembic upgrade head` before deploying a backend that needs a new
-migration. Starting a consult fails while its columns are missing.
+migration. Starting a consult fails while its columns or tables are missing.
 
 **Backend (Render).** Build from the repository's `Dockerfile`. Environment
 variables: `GROQ_API_KEY`, `VOYAGE_AI_API_KEY`, `DATABASE_URL_POOLED`,
@@ -309,6 +318,15 @@ For the free tier specifically, also set:
 | `RATE_LIMIT_PER_HOUR` | Per-IP cap, counted separately for starting a consult and for deciding one. Unset locally and in the eval harness; set here so an unauthenticated visitor can't run the free-tier Groq/Voyage keys dry |
 | `MAX_LIVE_SPECIALTIES` | Caps how many advocates fan out per run, e.g. `3`. Never affects the deterministic auditor, which always runs the full regimen regardless |
 | `MAX_LIVE_REVISION_PASSES` | Overrides the mediator's revision budget, e.g. `1` in place of the local default of `2` |
+
+AI usage across all visitors is also capped, by default at 20 runs, 200
+provider calls and $0.25 a day, and $3.00 a month. The `AI_*` variables in
+`.env.example` change this, and leaving them unset keeps the defaults. See
+`docs/decisions/0007-global-ai-usage-budget.md`. To see what has been used:
+
+```bash
+uv run python -m api.ai_usage_report
+```
 
 Render's free tier sleeps after inactivity; the first request after a sleep
 takes 30 to 50 seconds to wake. This is acceptable specifically because only
@@ -366,10 +384,12 @@ file) is the sharpest single data point here: the single agent does not say
 "cannot determine", it simply never mentions digoxin at all. Guessing by
 omission is still guessing.
 
-Cost is Groq-only on both sides. Consilium's advocates also call Voyage for
-guideline retrieval, uninstrumented in `cost_ledger` (see Limitations), so its
-real total cost is higher than the table shows; the single agent makes no
-retrieval call at all. Both ran on free-tier keys, actual spend $0.
+Cost is Groq-only on both sides, at the prices Groq listed when it was
+measured. They have risen since, so a run now costs more than the table shows;
+`api/ai_pricing.py` has the current ones. Consilium's advocates also call
+Voyage for guideline retrieval. The usage budget counts that, but `cost_ledger`
+and the trace view do not. The single agent makes no retrieval call at all.
+Both ran on free-tier keys, actual spend $0.
 
 Fan-out, concurrent against sequential, patient B (5 specialties, the largest
 fixture), measured on a cold cache: 9.7s concurrent against 43.4s
@@ -403,6 +423,7 @@ api/
   mcp/           guideline retrieval exposed as an MCP server
   db/            models, migrations, checkpointer
   rate_limit.py  per-IP cap on the live deploy
+  ai_budget.py   global cap on AI calls and spend
 data/            snapshotted clinical reference data
 fixtures/        synthetic patients
 evals/           cases and expected findings

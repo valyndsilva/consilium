@@ -21,6 +21,9 @@ from typing import Any
 import httpx
 from langsmith import traceable
 
+from api.ai_budget import provider_call
+from api.ai_pricing import NANO_USD_PER_USD, cost_nano_usd
+
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # Structured output (strict json_schema) is only supported by a subset of
@@ -29,11 +32,10 @@ GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 FAST_MODEL = "openai/gpt-oss-20b"
 STRONG_MODEL = "openai/gpt-oss-120b"
 
-# USD per token, input/output. Source: console.groq.com pricing, 2026.
-_PRICING_PER_TOKEN = {
-    "openai/gpt-oss-20b": (0.075 / 1_000_000, 0.30 / 1_000_000),
-    "openai/gpt-oss-120b": (0.15 / 1_000_000, 0.60 / 1_000_000),
-}
+# Includes reasoning tokens. The longest completion recorded from the live
+# demo was 1,479. Without a cap either model may write 65,536 tokens, and that
+# is what every call would have to reserve from the budget.
+MAX_COMPLETION_TOKENS = 4096
 
 # Agents fan out or run back-to-back (advocates concurrently, eval harness
 # sequentially), so free-tier rate limits are routinely hit. Retry with
@@ -53,8 +55,7 @@ class GroqCompletion:
         self.content = content
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
-        input_rate, output_rate = _PRICING_PER_TOKEN[model]
-        self.cost_usd = prompt_tokens * input_rate + completion_tokens * output_rate
+        self.cost_usd = cost_nano_usd(model, prompt_tokens, completion_tokens) / NANO_USD_PER_USD
 
 
 def _cache_path(cache_dir: str, system: str, user: str, schema_name: str, model: str) -> Path:
@@ -78,23 +79,29 @@ async def complete_json(
         cached = json.loads(cache_file.read_text())
         return GroqCompletion(**cached, model=model)
 
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "max_completion_tokens": MAX_COMPLETION_TOKENS,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": schema_name, "strict": True, "schema": schema},
+        },
+    }
     async with _CONCURRENT_REQUESTS, httpx.AsyncClient(timeout=timeout) as client:
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
-            response = await client.post(
-                GROQ_CHAT_URL,
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": user},
-                    ],
-                    "response_format": {
-                        "type": "json_schema",
-                        "json_schema": {"name": schema_name, "strict": True, "schema": schema},
-                    },
-                },
-            )
+            async with provider_call(
+                "groq", model, schema_name, payload, MAX_COMPLETION_TOKENS
+            ) as call:
+                response = await client.post(
+                    GROQ_CHAT_URL, headers={"Authorization": f"Bearer {api_key}"}, json=payload
+                )
+                if response.status_code == 200:
+                    usage = response.json()["usage"]
+                    call.record_usage(usage["prompt_tokens"], usage["completion_tokens"])
             if response.status_code != 429 or attempt == MAX_RATE_LIMIT_RETRIES:
                 break
             retry_after = response.headers.get("retry-after")
@@ -103,7 +110,6 @@ async def complete_json(
     response.raise_for_status()
     body = response.json()
     content = json.loads(body["choices"][0]["message"]["content"])
-    usage = body["usage"]
     completion = GroqCompletion(
         content=content,
         prompt_tokens=usage["prompt_tokens"],

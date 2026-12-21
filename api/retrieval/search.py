@@ -23,6 +23,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.ai_budget import provider_call
 from api.db.models import GuidelineEmbedding
 
 VOYAGE_EMBEDDINGS_URL = "https://api.voyageai.com/v1/embeddings"
@@ -47,6 +48,22 @@ def _cache_path(cache_dir: str, query: str) -> Path:
     return Path(cache_dir) / f"{key}.json"
 
 
+async def request_embeddings(
+    client: httpx.AsyncClient, texts: list[str], input_type: str, api_key: str
+) -> httpx.Response:
+    payload = {"input": texts, "model": MODEL_NAME, "input_type": input_type}
+    async with provider_call("voyage", MODEL_NAME, f"embed_{input_type}", payload) as call:
+        response = await client.post(
+            VOYAGE_EMBEDDINGS_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json=payload,
+            timeout=30,
+        )
+        if response.status_code == 200:
+            call.record_usage(response.json()["usage"]["total_tokens"], 0)
+    return response
+
+
 async def embed_query(query: str, api_key: str) -> list[float]:
     cache_dir = os.environ.get("VOYAGE_CACHE_DIR")
     cache_file = _cache_path(cache_dir, query) if cache_dir else None
@@ -55,12 +72,7 @@ async def embed_query(query: str, api_key: str) -> list[float]:
 
     async with _CONCURRENT_REQUESTS, httpx.AsyncClient() as client:
         for attempt in range(MAX_RATE_LIMIT_RETRIES + 1):
-            response = await client.post(
-                VOYAGE_EMBEDDINGS_URL,
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={"input": [query], "model": MODEL_NAME, "input_type": "query"},
-                timeout=30,
-            )
+            response = await request_embeddings(client, [query], "query", api_key)
             if response.status_code != 429 or attempt == MAX_RATE_LIMIT_RETRIES:
                 break
             retry_after = response.headers.get("retry-after")

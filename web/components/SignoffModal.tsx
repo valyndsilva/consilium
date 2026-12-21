@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Proposal, RegimenChange, TradeOff } from "@/lib/types";
+import { Notice } from "@/components/Notice";
 import { BADGE_BASE } from "@/lib/ui";
 
 const ACTION_BADGE: Record<RegimenChange["action"], string> = {
@@ -24,12 +25,14 @@ const ACTION_ACCENT: Record<RegimenChange["action"], string> = {
 export function SignoffModal({
   proposal,
   ledger,
+  notice,
   onDecide,
   onClose,
 }: {
   proposal: Proposal;
   ledger: TradeOff[];
-  onDecide: (approved: boolean, annotation: string | null) => void;
+  notice: string | null;
+  onDecide: (approved: boolean, annotation: string | null) => Promise<void>;
   onClose: () => void;
 }) {
   const [annotation, setAnnotation] = useState("");
@@ -37,7 +40,9 @@ export function SignoffModal({
 
   async function decide(approved: boolean) {
     setSubmitting(true);
-    onDecide(approved, annotation.trim() || null);
+    await onDecide(approved, annotation.trim() || null);
+    // Still open only if the decision was not taken: let it be made again.
+    setSubmitting(false);
   }
 
   return (
@@ -109,6 +114,12 @@ export function SignoffModal({
             className="rounded-md border border-neutral-300 bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100 dark:focus:ring-neutral-100"
           />
         </label>
+
+        {notice && (
+          <div className="mt-4">
+            <Notice>{notice}</Notice>
+          </div>
+        )}
 
         <div className="mt-5 flex gap-2">
           <button

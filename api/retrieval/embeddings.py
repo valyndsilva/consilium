@@ -4,6 +4,7 @@ to populate guideline_embeddings; never called at request time.
 Usage: uv run python -m api.retrieval.embeddings
 """
 
+import asyncio
 import logging
 
 import httpx
@@ -11,21 +12,15 @@ from sqlalchemy import create_engine, delete
 from sqlalchemy.orm import Session
 
 from api.db.models import GuidelineEmbedding
+from api.retrieval.search import request_embeddings
 from data.guidelines import GUIDELINE_EXCERPTS
 
 logger = logging.getLogger(__name__)
 
-VOYAGE_EMBEDDINGS_URL = "https://api.voyageai.com/v1/embeddings"
-MODEL_NAME = "voyage-4-lite"
 
-
-def embed_texts(texts: list[str], api_key: str, input_type: str) -> list[list[float]]:
-    response = httpx.post(
-        VOYAGE_EMBEDDINGS_URL,
-        headers={"Authorization": f"Bearer {api_key}"},
-        json={"input": texts, "model": MODEL_NAME, "input_type": input_type},
-        timeout=30,
-    )
+async def embed_texts(texts: list[str], api_key: str, input_type: str) -> list[list[float]]:
+    async with httpx.AsyncClient() as client:
+        response = await request_embeddings(client, texts, input_type, api_key)
     response.raise_for_status()
     data = response.json()["data"]
     return [row["embedding"] for row in data]
@@ -33,7 +28,7 @@ def embed_texts(texts: list[str], api_key: str, input_type: str) -> list[list[fl
 
 def embed_corpus(database_url: str, voyage_api_key: str) -> None:
     texts = [excerpt.text for excerpt in GUIDELINE_EXCERPTS]
-    vectors = embed_texts(texts, voyage_api_key, input_type="document")
+    vectors = asyncio.run(embed_texts(texts, voyage_api_key, input_type="document"))
 
     engine = create_engine(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
     with Session(engine) as session:

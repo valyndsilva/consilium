@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RegimenTable } from "@/components/RegimenTable";
 import { RegimenEntryTable } from "@/components/RegimenEntryTable";
+import { Notice } from "@/components/Notice";
 import { FIXTURE_PATIENTS } from "@/lib/fixture-patients";
-import { startConsult } from "@/lib/api";
+import { errorMessage, startConsult } from "@/lib/api";
 import type { DrugEntry, Patient } from "@/lib/types";
 import { CARD } from "@/lib/ui";
 
@@ -36,8 +37,10 @@ export default function Home() {
     try {
       const { consult_id } = await startConsult(activePatient, activeRegimen);
       router.push(`/consult/${consult_id}`);
-    } catch {
-      setError("could not start the consultation. is the API running on :8000?");
+    } catch (caught) {
+      setError(errorMessage(
+        caught, "could not start the consultation. is the API running on :8000?",
+      ));
       setStarting(false);
     }
   }
@@ -248,7 +251,7 @@ export default function Home() {
             the specialists review the regimen and a mediator proposes changes. usually under a
             minute, then it waits for your approval before anything is finalised.
           </p>
-          {error && <p className="text-xs text-red-700 dark:text-red-400">{error}</p>}
+          {error && <Notice>{error}</Notice>}
         </div>
       </div>
     </div>

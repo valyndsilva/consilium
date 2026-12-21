@@ -18,7 +18,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import create_engine, insert, select
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from api import main, rate_limit
+from api import ai_budget, main, rate_limit
 from api.db import engine as db
 from api.db.models import ConsultRecord
 from api.graph.graph import build_graph
@@ -86,6 +86,13 @@ def client(
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
     monkeypatch.delenv("RATE_LIMIT_PER_HOUR", raising=False)
     rate_limit._requests.clear()
+
+    # The budget needs Postgres; tests/budget covers it there.
+    async def allow() -> None:
+        pass
+
+    monkeypatch.setattr(ai_budget, "start_run", allow)
+    monkeypatch.setattr(ai_budget, "check_room_for_report", allow)
     monkeypatch.setattr(consults, "STREAM_POLL_SECONDS", 0.05)
     app = FastAPI()
     app.include_router(consults.router)
