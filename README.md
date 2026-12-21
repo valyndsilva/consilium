@@ -74,7 +74,9 @@ A rejection is terminal, same as approval, and never silently discarded:
 ![Sign-off required for a different regimen: digoxin dose reduction, duplicate benzodiazepines](docs/images/consult-2-sign-off-required-screen.png)
 ![Rejected consult: escalated, unchanged regimen, full findings still shown](docs/images/consult-2-rejected-consult.png)
 
-Every consult is listed in history, pending sign-offs sorted first:
+History lists the consults started in this browser, pending sign-offs sorted
+first. A consult opens only in the browser that started it; see
+`docs/decisions/0006-owner-tokens-for-consultations.md`:
 
 ![Consultation history: pending review flagged first, status pills, delete](docs/images/consultations-history.png)
 
@@ -127,12 +129,13 @@ sequenceDiagram
     participant D as Postgres
 
     U->>A: POST /consults
+    A-->>U: consult id and owner token
     A->>G: start run
     G->>D: checkpoint each node
     G-->>U: stream events (SSE)
     G->>D: interrupt, persist state
     Note over G,D: process may restart here
-    U->>A: POST /consults/{id}/approve
+    U->>A: POST /consults/{id}/approve, with owner token
     A->>G: resume from checkpoint
     G-->>U: stream remaining events
 ```
@@ -290,6 +293,9 @@ uv run alembic upgrade head
 uv run python -m api.retrieval.embeddings   # populate guideline_embeddings; local Postgres data does not carry over
 ```
 
+Run `alembic upgrade head` before deploying a backend that needs a new
+migration. Starting a consult fails while its columns are missing.
+
 **Backend (Render).** Build from the repository's `Dockerfile`. Environment
 variables: `GROQ_API_KEY`, `VOYAGE_AI_API_KEY`, `DATABASE_URL_POOLED`,
 `DATABASE_URL_DIRECT` (only needed if migrations run from the deployed
@@ -300,7 +306,7 @@ For the free tier specifically, also set:
 
 | Variable | Purpose |
 | --- | --- |
-| `RATE_LIMIT_PER_HOUR` | Per-IP cap on `POST /consults`. Unset locally and in the eval harness; set here so an unauthenticated visitor can't run the free-tier Groq/Voyage keys dry |
+| `RATE_LIMIT_PER_HOUR` | Per-IP cap, counted separately for starting a consult and for deciding one. Unset locally and in the eval harness; set here so an unauthenticated visitor can't run the free-tier Groq/Voyage keys dry |
 | `MAX_LIVE_SPECIALTIES` | Caps how many advocates fan out per run, e.g. `3`. Never affects the deterministic auditor, which always runs the full regimen regardless |
 | `MAX_LIVE_REVISION_PASSES` | Overrides the mediator's revision budget, e.g. `1` in place of the local default of `2` |
 

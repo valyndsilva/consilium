@@ -1,26 +1,47 @@
 """HTTP only. POST starts a run, GET streams node events over SSE,
-POST .../approve resumes a run paused at the sign-off gate."""
+POST .../approve resumes a run paused at the sign-off gate.
+
+Starting a run is public. Every other route needs the owner token that
+starting it returned; see api/routes/ownership.py."""
 
 import asyncio
 import json
-import os
 import uuid
 from datetime import UTC, datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from langgraph.types import Command
-from pydantic import BaseModel
+from langgraph.types import Command, StateSnapshot
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, insert, select, update
-from sqlalchemy.ext.asyncio import create_async_engine
 from sse_starlette.sse import EventSourceResponse
 
+from api.db import engine as db
 from api.db.models import ConsultRecord
 from api.graph.state import ConsultId, ConsultState, DrugEntry, Patient
 from api.rate_limit import check_rate_limit
+from api.routes.ownership import (
+    hash_token,
+    owner_token_for_new_consult,
+    require_consult_owner,
+    require_owner,
+)
 
 router = APIRouter()
 
 TERMINAL_STATUSES = {"completed", "failed", "escalated"}
+
+# The largest sample patient is under 5 KB. Every byte of a request can end
+# up in a paid prompt, so an anonymous caller does not get to choose the size.
+MAX_REQUEST_CHARS = 32_000
+MAX_COST_CEILING = 5.0
+
+STREAM_POLL_SECONDS = 1.0
+
+# Consultations this process is running now. Without it, every open stream
+# resumed the same unfinished run and repeated its model calls. In memory is
+# enough: the deploy is one instance, and after a restart nothing is running.
+_running: set[str] = set()
 
 
 def _json_default(value: object) -> object:
@@ -37,40 +58,50 @@ def _dump(payload: dict) -> str:
     return json.dumps(payload, default=_json_default)
 
 
+def _awaiting_decision(snapshot: StateSnapshot) -> bool:
+    signoff = snapshot.values.get("awaiting_signoff")
+    return (
+        snapshot.values.get("status") == "awaiting_signoff"
+        and signoff is not None
+        and signoff.status == "pending"
+    )
+
+
 class StartConsultRequest(BaseModel):
     patient: Patient
-    regimen: list[DrugEntry]
-    cost_ceiling: float = 5.0
+    regimen: list[DrugEntry] = Field(max_length=50)
+    cost_ceiling: float = Field(default=MAX_COST_CEILING, ge=0, le=MAX_COST_CEILING)
+
+    @model_validator(mode="after")
+    def _check_size(self) -> "StartConsultRequest":
+        if len(self.model_dump_json()) > MAX_REQUEST_CHARS:
+            raise ValueError(f"a consultation is limited to {MAX_REQUEST_CHARS} characters")
+        return self
 
 
 class ApproveRequest(BaseModel):
     approved: bool
-    annotation: str | None = None
+    annotation: str | None = Field(default=None, max_length=2000)
 
 
-def _pooled_engine():
-    # Transaction-mode pooler recycles the backend server connection between
-    # statements; a client-side cached prepared statement can end up
-    # executed against a different server connection than the one that
-    # prepared it. Same gotcha as api/db/checkpointer.py, same fix.
-    database_url = os.environ["DATABASE_URL_POOLED"]
-    return create_async_engine(
-        database_url.replace("postgresql://", "postgresql+psycopg://", 1),
-        connect_args={"prepare_threshold": None},
-    )
-
-
-async def _record_consult(consult_id: str, status: str, created_at: datetime) -> None:
-    engine = _pooled_engine()
+async def _record_consult(
+    consult_id: str, status: str, created_at: datetime, owner_hash: str
+) -> None:
+    engine = db.pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(
-            insert(ConsultRecord).values(id=consult_id, status=status, created_at=created_at)
+            insert(ConsultRecord).values(
+                id=consult_id,
+                status=status,
+                created_at=created_at,
+                owner_token_hash=owner_hash,
+            )
         )
     await engine.dispose()
 
 
 async def _sync_consult_status(consult_id: str, status: str) -> None:
-    engine = _pooled_engine()
+    engine = db.pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(
             update(ConsultRecord).where(ConsultRecord.id == consult_id).values(status=status)
@@ -79,11 +110,14 @@ async def _sync_consult_status(consult_id: str, status: str) -> None:
 
 
 @router.get("/consults")
-async def list_consults() -> list[dict]:
-    engine = _pooled_engine()
+async def list_consults(owner_hash: Annotated[str, Depends(require_owner)]) -> list[dict]:
+    engine = db.pooled_engine()
     async with engine.connect() as conn:
         result = await conn.execute(
-            select(ConsultRecord).order_by(ConsultRecord.created_at.desc()).limit(50)
+            select(ConsultRecord)
+            .where(ConsultRecord.owner_token_hash == owner_hash)
+            .order_by(ConsultRecord.created_at.desc())
+            .limit(50)
         )
         rows = result.all()
     await engine.dispose()
@@ -93,12 +127,12 @@ async def list_consults() -> list[dict]:
     ]
 
 
-@router.delete("/consults/{consult_id}")
+@router.delete("/consults/{consult_id}", dependencies=[Depends(require_consult_owner)])
 async def delete_consult(consult_id: str, request: Request) -> dict:
     graph = request.app.state.graph
     await graph.checkpointer.adelete_thread(consult_id)
 
-    engine = _pooled_engine()
+    engine = db.pooled_engine()
     async with engine.begin() as conn:
         await conn.execute(delete(ConsultRecord).where(ConsultRecord.id == consult_id))
     await engine.dispose()
@@ -106,7 +140,11 @@ async def delete_consult(consult_id: str, request: Request) -> dict:
 
 
 @router.post("/consults", dependencies=[Depends(check_rate_limit)])
-async def start_consult(request: Request, body: StartConsultRequest) -> dict:
+async def start_consult(
+    request: Request,
+    body: StartConsultRequest,
+    owner_token: Annotated[str, Depends(owner_token_for_new_consult)],
+) -> dict:
     graph = request.app.state.graph
     consult_id = ConsultId(f"consult-{uuid.uuid4().hex[:8]}")
     created_at = datetime.now(UTC)
@@ -122,26 +160,33 @@ async def start_consult(request: Request, body: StartConsultRequest) -> dict:
     )
     config = {"configurable": {"thread_id": consult_id}}
 
-    await _record_consult(consult_id, "created", created_at)
+    await _record_consult(consult_id, "created", created_at, hash_token(owner_token))
 
     first_checkpoint = asyncio.Event()
 
     async def run() -> None:
-        async for _ in graph.astream(
-            initial_state.model_dump(), config, stream_mode="updates"
-        ):
+        try:
+            async for _ in graph.astream(
+                initial_state.model_dump(), config, stream_mode="updates"
+            ):
+                first_checkpoint.set()
             first_checkpoint.set()
-        first_checkpoint.set()
-        snapshot = await graph.aget_state(config)
-        final_status = snapshot.values.get("status", "created")
-        await _sync_consult_status(consult_id, final_status)
+            snapshot = await graph.aget_state(config)
+            final_status = snapshot.values.get("status", "created")
+            await _sync_consult_status(consult_id, final_status)
+        finally:
+            _running.discard(consult_id)
 
+    _running.add(consult_id)
     asyncio.create_task(run())
     await asyncio.wait_for(first_checkpoint.wait(), timeout=10)
-    return {"consult_id": consult_id}
+    return {"consult_id": consult_id, "owner_token": owner_token}
 
 
-@router.post("/consults/{consult_id}/approve")
+@router.post(
+    "/consults/{consult_id}/approve",
+    dependencies=[Depends(require_consult_owner), Depends(check_rate_limit)],
+)
 async def approve_consult(consult_id: str, body: ApproveRequest, request: Request) -> dict:
     # A rejection with revision budget left resumes straight into a real
     # mediate pass (a Groq call), same cost as the original proposal. Block
@@ -151,27 +196,35 @@ async def approve_consult(consult_id: str, body: ApproveRequest, request: Reques
     graph = request.app.state.graph
     config = {"configurable": {"thread_id": consult_id}}
 
+    snapshot = await graph.aget_state(config)
+    if consult_id in _running or not _awaiting_decision(snapshot):
+        raise HTTPException(status_code=409, detail="this consultation is not awaiting a decision")
+
     first_update = asyncio.Event()
 
     async def run() -> None:
-        async for _ in graph.astream(
-            Command(resume={"approved": body.approved, "annotation": body.annotation}),
-            config,
-            stream_mode="updates",
-        ):
+        try:
+            async for _ in graph.astream(
+                Command(resume={"approved": body.approved, "annotation": body.annotation}),
+                config,
+                stream_mode="updates",
+            ):
+                first_update.set()
             first_update.set()
-        first_update.set()
-        snapshot = await graph.aget_state(config)
-        final_status = snapshot.values.get("status")
-        if final_status:
-            await _sync_consult_status(consult_id, final_status)
+            snapshot = await graph.aget_state(config)
+            final_status = snapshot.values.get("status")
+            if final_status:
+                await _sync_consult_status(consult_id, final_status)
+        finally:
+            _running.discard(consult_id)
 
+    _running.add(consult_id)
     asyncio.create_task(run())
     await asyncio.wait_for(first_update.wait(), timeout=10)
     return {"consult_id": consult_id}
 
 
-@router.post("/consults/{consult_id}/revert")
+@router.post("/consults/{consult_id}/revert", dependencies=[Depends(require_consult_owner)])
 async def revert_consult(consult_id: str, request: Request) -> dict:
     """Rewinds the thread to the checkpoint written right before the most
     recent sign-off decision, undoing an approve or reject made in error.
@@ -207,7 +260,7 @@ async def revert_consult(consult_id: str, request: Request) -> dict:
     return {"consult_id": consult_id, "status": "awaiting_signoff"}
 
 
-@router.get("/consults/{consult_id}/stream")
+@router.get("/consults/{consult_id}/stream", dependencies=[Depends(require_consult_owner)])
 async def stream_consult(consult_id: str, request: Request) -> EventSourceResponse:
     graph = request.app.state.graph
     config = {"configurable": {"thread_id": consult_id}}
@@ -215,71 +268,43 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
     async def event_generator():
         seq = 0
 
+        def envelope(event: str, node: str | None, data: object) -> dict:
+            nonlocal seq
+            seq += 1
+            return {
+                "event": "node_update",
+                "data": _dump({"event": event, "seq": seq, "node": node, "data": data}),
+            }
+
+        def settled(snapshot: StateSnapshot) -> bool:
+            status = snapshot.values.get("status")
+            return status in TERMINAL_STATUSES or status == "awaiting_signoff"
+
         snapshot = await graph.aget_state(config)
-        status = snapshot.values.get("status") if snapshot.values else None
-        if snapshot.values:
-            seq += 1
-            yield {
-                "event": "node_update",
-                "data": _dump(
-                    {
-                        "event": "snapshot",
-                        "seq": seq,
-                        "node": None,
-                        "data": snapshot.values,
-                    }
-                ),
-            }
-
-        if status in TERMINAL_STATUSES or status == "awaiting_signoff":
-            seq += 1
-            yield {
-                "event": "node_update",
-                "data": _dump(
-                    {"event": "complete", "seq": seq, "node": None, "data": {}}
-                ),
-            }
-            return
-
         if not snapshot.values:
-            seq += 1
-            yield {
-                "event": "node_update",
-                "data": _dump(
-                    {
-                        "event": "error",
-                        "seq": seq,
-                        "node": None,
-                        "data": {"message": f"no checkpoint for {consult_id}"},
-                    }
-                ),
-            }
+            yield envelope("error", None, {"message": f"no checkpoint for {consult_id}"})
             return
+        yield envelope("snapshot", None, snapshot.values)
 
-        # Resuming with None input continues from the last completed node in
-        # the checkpoint, whether this process ran the earlier nodes or a
-        # previous process did before being killed.
-        async for graph_update in graph.astream(None, config, stream_mode="updates"):
-            for node_name, node_update in graph_update.items():
-                seq += 1
-                yield {
-                    "event": "node_update",
-                    "data": _dump(
-                        {
-                            "event": "node_update",
-                            "seq": seq,
-                            "node": node_name,
-                            "data": node_update,
-                        }
-                    ),
-                }
+        while not settled(snapshot) and consult_id in _running:
+            await asyncio.sleep(STREAM_POLL_SECONDS)
+            snapshot = await graph.aget_state(config)
+            yield envelope("snapshot", None, snapshot.values)
 
-        seq += 1
-        yield {
-            "event": "node_update",
-            "data": _dump(
-                {"event": "complete", "seq": seq, "node": None, "data": {}}
-            ),
-        }
+        if not settled(snapshot) and consult_id not in _running:
+            # Resuming with None input continues from the last completed node
+            # in the checkpoint. Nothing in this process is running it, so an
+            # earlier process was stopped part way through.
+            _running.add(consult_id)
+            try:
+                async for graph_update in graph.astream(None, config, stream_mode="updates"):
+                    for node_name, node_update in graph_update.items():
+                        yield envelope("node_update", node_name, node_update)
+            finally:
+                _running.discard(consult_id)
+            snapshot = await graph.aget_state(config)
+            yield envelope("snapshot", None, snapshot.values)
+
+        yield envelope("complete", None, {})
 
     return EventSourceResponse(event_generator())

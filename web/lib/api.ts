@@ -2,19 +2,30 @@ import type { ConsultState, DrugEntry, NodeEventEnvelope, Patient } from "./type
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
+// Issued by the API when this browser starts its first consultation, and the
+// only thing that opens that consultation again. Never put it in a URL.
+const OWNER_TOKEN_KEY = "consilium.owner-token";
+
+function ownerHeaders(): Record<string, string> {
+  const token = localStorage.getItem(OWNER_TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function startConsult(
   patient: Patient,
   regimen: DrugEntry[],
 ): Promise<{ consult_id: string }> {
   const response = await fetch(`${API_BASE}/consults`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...ownerHeaders() },
     body: JSON.stringify({ patient, regimen, cost_ceiling: 5.0 }),
   });
   if (!response.ok) {
     throw new Error(`failed to start consult: ${response.status}`);
   }
-  return response.json();
+  const { consult_id, owner_token } = await response.json();
+  localStorage.setItem(OWNER_TOKEN_KEY, owner_token);
+  return { consult_id };
 }
 
 export async function approveConsult(
@@ -24,7 +35,7 @@ export async function approveConsult(
 ): Promise<{ consult_id: string }> {
   const response = await fetch(`${API_BASE}/consults/${consultId}/approve`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...ownerHeaders() },
     body: JSON.stringify({ approved, annotation }),
   });
   if (!response.ok) {
@@ -34,7 +45,10 @@ export async function approveConsult(
 }
 
 export async function revertConsult(consultId: string): Promise<void> {
-  const response = await fetch(`${API_BASE}/consults/${consultId}/revert`, { method: "POST" });
+  const response = await fetch(`${API_BASE}/consults/${consultId}/revert`, {
+    method: "POST",
+    headers: ownerHeaders(),
+  });
   if (!response.ok) {
     throw new Error(`failed to revert consult: ${response.status}`);
   }
@@ -47,7 +61,8 @@ export interface ConsultSummary {
 }
 
 export async function listConsults(): Promise<ConsultSummary[]> {
-  const response = await fetch(`${API_BASE}/consults`);
+  if (!localStorage.getItem(OWNER_TOKEN_KEY)) return [];
+  const response = await fetch(`${API_BASE}/consults`, { headers: ownerHeaders() });
   if (!response.ok) {
     throw new Error(`failed to list consults: ${response.status}`);
   }
@@ -55,7 +70,10 @@ export async function listConsults(): Promise<ConsultSummary[]> {
 }
 
 export async function deleteConsult(consultId: string): Promise<void> {
-  const response = await fetch(`${API_BASE}/consults/${consultId}`, { method: "DELETE" });
+  const response = await fetch(`${API_BASE}/consults/${consultId}`, {
+    method: "DELETE",
+    headers: ownerHeaders(),
+  });
   if (!response.ok) {
     throw new Error(`failed to delete consult: ${response.status}`);
   }
@@ -73,25 +91,36 @@ export async function fetchConsultSnapshot(consultId: string): Promise<ConsultSt
   return snapshot;
 }
 
-export function streamConsult(
+// Read with fetch rather than EventSource, which cannot send a header: the
+// owner token would have to go in the URL, and from there into server logs.
+export async function streamConsult(
   consultId: string,
   onEvent: (event: NodeEventEnvelope) => void,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const source = new EventSource(`${API_BASE}/consults/${consultId}/stream`);
-    source.addEventListener("node_update", (rawEvent) => {
-      const event = JSON.parse((rawEvent as MessageEvent).data) as NodeEventEnvelope;
+  const response = await fetch(`${API_BASE}/consults/${consultId}/stream`, {
+    headers: ownerHeaders(),
+  });
+  if (!response.ok || !response.body) {
+    throw new Error(`failed to open stream: ${response.status}`);
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffered = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) throw new Error("stream ended early");
+    buffered += value;
+    const lines = buffered.split(/\r?\n/);
+    buffered = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      const event = JSON.parse(line.slice("data: ".length)) as NodeEventEnvelope;
       onEvent(event);
       if (event.event === "complete" || event.event === "error") {
-        source.close();
-        resolve();
+        await reader.cancel();
+        return;
       }
-    });
-    source.onerror = () => {
-      source.close();
-      reject(new Error("stream connection failed"));
-    };
-  });
+    }
+  }
 }
 
 const LIST_FIELDS: (keyof ConsultState)[] = [

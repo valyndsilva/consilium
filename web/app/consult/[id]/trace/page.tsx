@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { fetchConsultSnapshot } from "@/lib/api";
+import { ConsultUnavailable } from "@/components/ConsultUnavailable";
 import type { ConsultState } from "@/lib/types";
 import { CARD } from "@/lib/ui";
 
 export default function TracePage() {
   const params = useParams<{ id: string }>();
   const [state, setState] = useState<ConsultState | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    fetchConsultSnapshot(params.id).then(setState);
+    fetchConsultSnapshot(params.id).then(setState).catch(() => setUnavailable(true));
   }, [params.id]);
+
+  if (unavailable) return <ConsultUnavailable />;
 
   if (!state) {
     return (

@@ -39,3 +39,5 @@ class ConsultRecord(Base):
     id: Mapped[str] = mapped_column(primary_key=True)
     status: Mapped[str]
     created_at: Mapped[datetime]
+    # Null only on rows older than owner tokens, which no token can match.
+    owner_token_hash: Mapped[str | None] = mapped_column(index=True)

@@ -35,7 +35,7 @@ app.add_middleware(
         "https://consilium.valynsilva.com",
     ],
     allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(consults_router)
 app.mount("/mcp", mcp_app)

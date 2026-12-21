@@ -8,6 +8,7 @@ import { SpecialtyPanel } from "@/components/SpecialtyPanel";
 import { FindingsPanel } from "@/components/FindingsPanel";
 import { Ledger } from "@/components/Ledger";
 import { SignoffModal } from "@/components/SignoffModal";
+import { ConsultUnavailable } from "@/components/ConsultUnavailable";
 import { fetchConsultSnapshot, streamConsult, mergeConsultState, approveConsult, revertConsult } from "@/lib/api";
 import type { ConsultState } from "@/lib/types";
 import { BADGE_BASE, CARD, formatStatus, STATUS_BADGE } from "@/lib/ui";
@@ -20,6 +21,7 @@ export default function ConsultPage() {
   const [elapsed, setElapsed] = useState(0);
   const [dismissedProposalId, setDismissedProposalId] = useState<string | null>(null);
   const [reverting, setReverting] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const stateRef = useRef<ConsultState | null>(null);
 
   const active = state ? ["created", "running"].includes(state.status) : true;
@@ -53,7 +55,9 @@ export default function ConsultPage() {
       setState(snapshot);
       stateRef.current = snapshot;
       await watchStream(cancelledRef);
-    })();
+    })().catch(() => {
+      if (!cancelledRef.current && !stateRef.current) setUnavailable(true);
+    });
     return () => {
       cancelledRef.current = true;
     };
@@ -81,6 +85,8 @@ export default function ConsultPage() {
       setReverting(false);
     }
   }
+
+  if (unavailable) return <ConsultUnavailable />;
 
   if (!state) {
     return (
