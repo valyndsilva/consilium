@@ -395,7 +395,8 @@ def test_every_consultation_route_is_covered_by_this_file() -> None:
     routes = {(method.upper(), path) for path, methods in paths.items() for method in methods}
     private = {(method, path.replace("{id}", "{consult_id}")) for method, path, _ in PRIVATE_REQUESTS}
     public = {("POST", "/consults"), ("GET", "/health")}
-    assert routes - private - public == {("GET", "/consults")}
+    has_its_own_token = {("POST", "/keep-alive")}
+    assert routes - private - public - has_its_own_token == {("GET", "/consults")}
 
 
 def test_only_known_sites_may_call_the_api_from_a_browser(monkeypatch: pytest.MonkeyPatch) -> None:
