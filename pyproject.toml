@@ -28,6 +28,7 @@ plugins = ["pydantic.mypy"]
 
 [dependency-groups]
 dev = [
+    "aiosqlite>=0.22.1",
     "mypy>=2.3.0",
     "pytest>=9.1.1",
     "ruff>=0.16.1",

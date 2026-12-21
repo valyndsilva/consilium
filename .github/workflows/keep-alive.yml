@@ -2,8 +2,9 @@ name: keep-alive
 
 # Supabase's free tier pauses a project after 7 days of low activity; /health
 # never touches Postgres, so this hits /consults instead, a real query
-# against consult_records. Every 6 days, still inside that 7-day window but
-# with less margin than a shorter interval.
+# against consult_records. The token is not a secret and owns nothing: the API
+# looks it up, finds no rows and returns an empty list. Every 6 days, still
+# inside that 7-day window but with less margin than a shorter interval.
 on:
   schedule:
     - cron: "0 6 */6 * *"
@@ -14,4 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping the live backend
-        run: curl -sS -f https://consilium-c6hq.onrender.com/consults > /dev/null
+        run: >-
+          curl -sS -f -H "Authorization: Bearer keep-alive"
+          https://consilium-c6hq.onrender.com/consults > /dev/null

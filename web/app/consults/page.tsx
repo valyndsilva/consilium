@@ -61,7 +61,7 @@ export default function ConsultsPage() {
 
         {consults && consults.length === 0 && (
           <p className={`${CARD} px-4 py-8 text-center text-sm text-neutral-500 dark:text-neutral-400`}>
-            no consultations run yet
+            no consultations started in this browser yet
           </p>
         )}
 
