@@ -280,30 +280,33 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
             status = snapshot.values.get("status")
             return status in TERMINAL_STATUSES or status == "awaiting_signoff"
 
-        snapshot = await graph.aget_state(config)
-        if not snapshot.values:
-            yield envelope("error", None, {"message": f"no checkpoint for {consult_id}"})
-            return
-        yield envelope("snapshot", None, snapshot.values)
-
-        while not settled(snapshot) and consult_id in _running:
-            await asyncio.sleep(STREAM_POLL_SECONDS)
+        while True:
+            # Read before the snapshot: once this is False the run has saved
+            # everything, so a completed stream means a decision is accepted.
+            running = consult_id in _running
             snapshot = await graph.aget_state(config)
+            if not snapshot.values:
+                yield envelope("error", None, {"message": f"no checkpoint for {consult_id}"})
+                return
             yield envelope("snapshot", None, snapshot.values)
-
-        if not settled(snapshot) and consult_id not in _running:
-            # Resuming with None input continues from the last completed node
-            # in the checkpoint. Nothing in this process is running it, so an
-            # earlier process was stopped part way through.
-            _running.add(consult_id)
-            try:
-                async for graph_update in graph.astream(None, config, stream_mode="updates"):
-                    for node_name, node_update in graph_update.items():
-                        yield envelope("node_update", node_name, node_update)
-            finally:
-                _running.discard(consult_id)
-            snapshot = await graph.aget_state(config)
-            yield envelope("snapshot", None, snapshot.values)
+            if running:
+                await asyncio.sleep(STREAM_POLL_SECONDS)
+            elif settled(snapshot):
+                break
+            elif consult_id not in _running:
+                # Resuming with None input continues from the last completed
+                # node in the checkpoint. Nothing in this process is running
+                # it, so an earlier process was stopped part way through.
+                _running.add(consult_id)
+                try:
+                    async for graph_update in graph.astream(None, config, stream_mode="updates"):
+                        for node_name, node_update in graph_update.items():
+                            yield envelope("node_update", node_name, node_update)
+                finally:
+                    _running.discard(consult_id)
+                snapshot = await graph.aget_state(config)
+                yield envelope("snapshot", None, snapshot.values)
+                break
 
         yield envelope("complete", None, {})
 

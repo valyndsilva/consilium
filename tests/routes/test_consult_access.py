@@ -263,6 +263,23 @@ def test_a_run_stopped_by_a_restart_still_resumes_once(
     assert model_calls["mediate"] == 1
 
 
+def test_a_decision_is_accepted_as_soon_as_the_stream_completes(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_status = consults._sync_consult_status
+
+    async def slow_save(consult_id: str, new_status: str) -> None:
+        await asyncio.sleep(0.4)
+        await save_status(consult_id, new_status)
+
+    monkeypatch.setattr(consults, "_sync_consult_status", slow_save)
+    consult_id, token = start(client)
+    assert status(client, consult_id, token) == "awaiting_signoff"
+    assert client.post(f"/consults/{consult_id}/approve", json=APPROVE, headers=auth(token)).status_code == 200
+    assert status(client, consult_id, token) == "completed"
+    assert client.get("/consults", headers=auth(token)).json()[0]["status"] == "completed"
+
+
 def test_a_decision_cannot_be_replayed(client: TestClient, model_calls: Counter[str]) -> None:
     consult_id, token = start(client)
     running = client.post(f"/consults/{consult_id}/approve", json=APPROVE, headers=auth(token))
