@@ -236,6 +236,11 @@ async def revert_consult(consult_id: str, request: Request) -> dict:
     graph = request.app.state.graph
     config = {"configurable": {"thread_id": consult_id}}
 
+    # The report is still being written. Rewinding now would be overwritten
+    # when it finishes, and the decision would silently come back.
+    if consult_id in _running:
+        raise HTTPException(status_code=409, detail="this consultation is still running")
+
     current = await graph.aget_state(config)
     if not current.values:
         raise HTTPException(status_code=404, detail=f"no checkpoint for {consult_id}")
@@ -296,7 +301,14 @@ async def stream_consult(consult_id: str, request: Request) -> EventSourceRespon
             elif consult_id not in _running:
                 # Resuming with None input continues from the last completed
                 # node in the checkpoint. Nothing in this process is running
-                # it, so an earlier process was stopped part way through.
+                # it, so an earlier process was stopped part way through, or a
+                # node failed. Resuming repeats that node's model calls, so it
+                # is limited like starting a run.
+                try:
+                    await check_rate_limit(request)
+                except HTTPException as limited:
+                    yield envelope("error", None, {"message": limited.detail})
+                    return
                 _running.add(consult_id)
                 try:
                     async for graph_update in graph.astream(None, config, stream_mode="updates"):
